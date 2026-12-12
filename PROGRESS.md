@@ -4,9 +4,9 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 
 | Phase | Status |
 |---|---|
-| P0 Setup + PWA + install screen | live at https://lawhati-7xd.pages.dev (deployed 2026-12-12) |
-| P1 Engine + level data + world map + basic voice | built and tested, waiting for approval to deploy |
-| P2 Worlds 1–2 | |
+| P0 Setup + PWA + install screen | done, deployed 2026-12-12 |
+| P1 Engine + level data + world map + basic voice | done, live at https://lawhati-7xd.pages.dev (deployed 2026-12-12) |
+| P2 Worlds 1–2 | built and tested, waiting for approval to deploy |
 | P3 Colouring engine | |
 | P4 World 3 | |
 | P5 Letters + numbers | |
@@ -19,6 +19,7 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 - `npm start`: serve on this PC and the home Wi-Fi (port 8080). No install/offline there, that needs HTTPS.
 - `npm test`: play the app on emulated phones and tablets; screenshots go to `test-shots/`.
 - `node tools/icons.mjs`: redraw the icons.
+- `node tools/sheet.mjs w2`: one picture of a world's drawings with start points (leave out `w2` for all).
 - Deploy: `npx wrangler@4 pages deploy public --project-name lawhati --branch main`
 
 ## Rules
@@ -33,3 +34,4 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 - iPhone/iPad in the browser: install screen first, because Safari can erase saved data after about 7 unused days.
 - Strokes must follow their order only in letters and numbers. In pictures the child may start with any stroke.
 - P0 progress (a level number) is not carried over to P1 (stars per level).
+- The cross is called "plus sign" (علامة زائد).
