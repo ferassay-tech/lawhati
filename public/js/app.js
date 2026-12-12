@@ -1,0 +1,92 @@
+import { LEVELS } from './levels/index.js';
+import { state, save, addStars } from './store.js';
+import { t, tr, PRAISE } from './i18n.js';
+import { createTrace } from './trace.js';
+import { drawMap, isOpen } from './map.js';
+import * as audio from './audio.js';
+
+const $ = id => document.getElementById(id);
+const COLORS = ['#e8402f', '#ff8a1f', '#2f7de1', '#2fb36b', '#8e4fd6', '#3b2a1a'];
+let level = null, timers = [], updateReady = false;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const quiet = () => { timers.forEach(clearTimeout); timers = []; $('party').classList.remove('show'); audio.hush(); };
+
+const trace = createTrace($('board'), { onHit: audio.tick, onStroke: audio.strokeDone, onWin: win });
+
+// ---- screens ----
+function showMap() {
+  quiet(); trace.stop(); level = null;
+  if (updateReady) return location.reload();
+  $('play').hidden = true; $('map').hidden = false;
+  drawMap($('worlds'));
+}
+function play(i) {
+  quiet(); level = LEVELS[i];
+  $('map').hidden = true; $('play').hidden = false; $('play').dataset.level = level.id;
+  $('name').textContent = tr(level.name);
+  trace.start(level);
+  audio.say(tr(level.say));
+}
+function win(stars) {
+  addStars(level.id, stars);
+  audio.cheer();
+  const words = PRAISE[state.lang], praise = words[Math.floor(Math.random() * words.length)];
+  $('party').innerHTML = `<div><b>${praise}</b><p>${[1, 2, 3].map(n => `<i class="${n <= stars ? 'on' : ''}"></i>`).join('')}</p></div>`
+    + Array.from({ length: 18 }, (_, i) => {
+      const a = Math.random() * 7, r = 150 + Math.random() * 220;
+      return `<s style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;background:${COLORS[i % 5]}"></s>`;
+    }).join('');
+  $('party').classList.add('show');
+  later(() => audio.say(praise), 600);
+  later(() => $('party').classList.remove('show'), 2600);
+  const next = LEVELS.indexOf(level) + 1;
+  later(() => next < LEVELS.length ? play(next) : history.back(), 3200);
+}
+
+// ---- buttons ----
+// Opening a level adds one step of history, so the phone's back button returns to the map.
+$('worlds').addEventListener('click', e => {
+  const b = e.target.closest('.stone');
+  if (!b) return;
+  const i = +b.dataset.i;
+  if (!isOpen(i)) { audio.nope(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+  history.pushState('play', '');
+  play(i);
+});
+$('home').onclick = () => history.back();
+addEventListener('popstate', showMap);
+$('again').onclick = () => audio.say(tr(level.say));
+$('clear').onclick = () => play(LEVELS.indexOf(level));
+
+const mutes = document.querySelectorAll('.mute');
+const showMute = () => mutes.forEach(b => b.classList.toggle('off', state.mute));
+mutes.forEach(b => b.onclick = () => { state.mute = !state.mute; save(); showMute(); if (state.mute) audio.hush(); });
+
+const pickColor = c => { trace.setColor(c); document.querySelectorAll('.col').forEach(b => b.classList.toggle('on', b.dataset.c === c)); };
+$('tools').insertAdjacentHTML('afterbegin', COLORS.map(c => `<button class="col" style="background:${c}" data-c="${c}" aria-label="${t('color')}"></button>`).join(''));
+$('tools').addEventListener('click', e => { const b = e.target.closest('.col'); if (b) pickColor(b.dataset.c); });
+
+// ---- page behaviour: no zoom, long-press menu or page scroll while drawing ----
+addEventListener('pointerdown', audio.wake, true);
+addEventListener('click', audio.wake, true); // some browsers only allow sound from a finished tap
+for (const type of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(type, e => e.preventDefault());
+$('play').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+let width = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; if (!level) drawMap($('worlds')); } });
+
+// ---- offline and updates: a new version is shown only from the map, never during a drawing ----
+let reg = null;
+document.addEventListener('visibilitychange', () => { if (document.hidden) audio.hush(); else reg?.update().catch(() => {}); });
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, updating = !!sw.controller;
+  sw.register('sw.js').then(r => { reg = r; });
+  sw.addEventListener('controllerchange', () => { if (updating) { updateReady = true; if (!level) showMap(); } });
+}
+
+document.documentElement.lang = state.lang;
+document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+document.title = $('title').textContent = t('title');
+document.querySelectorAll('[data-label]').forEach(b => b.setAttribute('aria-label', t(b.dataset.label)));
+showMute(); pickColor(COLORS[2]);
+if (history.state) history.replaceState(null, ''); // reloaded inside a level: start from the map
+showMap();

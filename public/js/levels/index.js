@@ -1,0 +1,15 @@
+// All the content. A world is { id, name, color, tol, gap, levels }; every level inherits the world's settings
+// and may override them:
+//   tol      how far from the guide still counts (part of the board's width)
+//   gap      distance between the visible guide dots (board units)
+//   fade     0 = clear guide, 1 = invisible
+//   ordered  strokes must be drawn in order (letters and numbers)
+// A level: { id, type: 'trace', name: {ar,en}, say: {ar,en}, strokes: ['M…' | { dot: [x, y] }] }
+// Never change or reuse an id: saved progress points to it.
+import w1 from './w1.js';
+import w2 from './w2.js';
+import w3 from './w3.js';
+import w4 from './w4.js';
+
+export const WORLDS = [w1, w2, w3, w4].map(({ levels, ...world }) => ({ ...world, levels: levels.map(l => ({ fade: 0, ...world, ...l, world: world.id })) }));
+export const LEVELS = WORLDS.flatMap(w => w.levels);

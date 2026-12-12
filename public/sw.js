@@ -1,11 +1,23 @@
 // Bump VERSION on every release, or installed apps keep the old files.
-const VERSION = 'p0.1';
+const VERSION = 'p1.1';
 const CACHE = 'lawhati-' + VERSION;
 const FILES = [
   './', // not index.html: Cloudflare Pages redirects it, and a redirected response can't be used offline
   'style.css',
   'manifest.webmanifest',
+  'js/app.js',
+  'js/audio.js',
+  'js/i18n.js',
   'js/install.js',
+  'js/map.js',
+  'js/store.js',
+  'js/trace.js',
+  'js/levels/index.js',
+  'js/levels/shapes.js',
+  'js/levels/w1.js',
+  'js/levels/w2.js',
+  'js/levels/w3.js',
+  'js/levels/w4.js',
   'fonts/baloo-arabic.woff2',
   'fonts/baloo-latin.woff2',
   'icons/icon-192.png',
@@ -13,7 +25,7 @@ const FILES = [
   'icons/apple-touch-icon.png',
 ];
 
-// A new version takes over in the background; the open page is never reloaded, the next launch shows it.
+// A new version takes over in the background; the app shows it from the map or at the next launch, never during a drawing.
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));

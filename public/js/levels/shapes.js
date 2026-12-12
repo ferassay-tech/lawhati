@@ -1,0 +1,8 @@
+// Small path builders for the level files. The board is 100 x 100; round shapes start at the top and go
+// anticlockwise, the Arabic writing direction.
+export const ellipse = (cx, cy, rx, ry) => `M${cx} ${cy - ry}A${rx} ${ry} 0 0 0 ${cx} ${cy + ry}A${rx} ${ry} 0 0 0 ${cx} ${cy - ry}`;
+export const circle = (cx, cy, r) => ellipse(cx, cy, r, r);
+
+const polar = (cx, cy, r, turn) => [cx - r * Math.sin(turn * 2 * Math.PI), cy - r * Math.cos(turn * 2 * Math.PI)].map(n => +n.toFixed(1)).join(' ');
+export const rays = (cx, cy, r1, r2, n) => Array.from({ length: n }, (_, i) => `M${polar(cx, cy, r1, i / n)}L${polar(cx, cy, r2, i / n)}`);
+export const star = (cx, cy, outer, inner) => 'M' + Array.from({ length: 10 }, (_, i) => polar(cx, cy, i % 2 ? inner : outer, i / 10)).join('L') + 'Z';
