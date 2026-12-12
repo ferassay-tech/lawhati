@@ -23,7 +23,7 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 ## Rules
 - Every release: bump `VERSION` in `public/sw.js`, and add new files to its `FILES` list (the test checks the list).
 - No child names in the code; they are typed on the device.
-- Deploy only to the Cloudflare Pages project `suleiman-draw`, after approval of each phase.
+- Deploy only to the Cloudflare Pages project `lawhati`, after approval of each phase.
 - Avoid the word "أولًا" in the UI: Baloo Bhaijaan 2 draws it off the baseline.
 
 ## Decisions
