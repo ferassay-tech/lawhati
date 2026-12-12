@@ -1,0 +1,12 @@
+{
+  "name": "lawhati",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node tools/test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.0"
+  }
+}

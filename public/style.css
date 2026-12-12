@@ -1,0 +1,37 @@
+@font-face{font-family:"Baloo Bhaijaan 2";font-weight:600 800;font-display:swap;src:url(fonts/baloo-arabic.woff2) format("woff2");
+unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Baloo Bhaijaan 2";font-weight:600 800;font-display:swap;src:url(fonts/baloo-latin.woff2) format("woff2");
+unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+
+/* ---- install-me-first screen (iPhone/iPad in the browser) ---- */
+#install{position:fixed;inset:0;z-index:10;overflow:auto;background:#fffdf6;color:#3b2a1a;display:flex;
+padding:calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+#install[hidden]{display:none}
+#install .in{margin:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 40px;max-width:760px}
+#install .words{flex:1 1 300px;max-width:420px}
+#install h2{margin:0;font-size:26px;line-height:1.2}
+#install p{margin:2px 0 0;font-size:16px;color:#6b5744}
+#install ol{list-style:none;margin:14px 0 8px;padding:0;display:grid;gap:10px}
+#install li{display:flex;align-items:center;gap:12px;font-size:18px}
+#install li svg{flex:none;width:44px;height:44px;padding:9px;border-radius:12px;background:#e8f1fd;color:#2f7de1}
+#install svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#install small{display:block;font-size:15px;color:#6b5744}
+#install [lang=en]{direction:ltr;unicode-bidi:isolate}
+#install button{width:100%;min-height:64px;background:none;color:#6b5744;font-size:16px;text-decoration:underline}
+
+/* the little demo phone: tap Share -> tap Add to Home Screen -> icon on the home screen */
+.demo{position:relative;flex:none;width:150px;height:250px;border:7px solid #3b2a1a;border-radius:26px;overflow:hidden;background:#f3ead9;direction:ltr}
+.demo .bar{position:absolute;inset:auto 0 0;height:44px;background:#fff;display:grid;place-items:center;color:#2f7de1}
+.demo .bar svg{width:24px;height:24px}
+.demo .sheet{position:absolute;inset:auto 0 0;height:150px;padding:14px 10px;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px #0003;display:grid;gap:8px;align-content:start;animation:sheet 7s infinite}
+.demo .sheet i{height:26px;border-radius:8px;background:#eee}
+.demo .sheet b{display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 8px;border-radius:8px;background:#ffe9a8;font-size:12px}
+.demo .sheet b svg{width:20px;height:20px}
+.demo .home{position:absolute;inset:0;background:#bfe0f7;display:grid;place-items:center;opacity:0;animation:home 7s infinite}
+.demo .home img{width:72px;height:72px;border-radius:17px;box-shadow:0 4px 10px #0004;animation:icon 7s infinite}
+.demo .tap{position:absolute;left:50%;top:0;width:34px;height:34px;margin:-17px;border-radius:50%;background:#ff8a1f99;border:3px solid #ff8a1f;animation:tap 7s infinite}
+@keyframes sheet{0%,24%{transform:translateY(105%)}32%,100%{transform:none}}
+@keyframes home{0%,60%{opacity:0}66%,96%{opacity:1}100%{opacity:0}}
+@keyframes icon{0%,64%{transform:scale(.2)}72%{transform:scale(1.15)}76%,100%{transform:none}}
+@keyframes tap{0%{transform:translateY(150px);opacity:0}10%{transform:translateY(214px);opacity:1}16%{transform:translateY(214px) scale(.65)}22%{transform:translateY(214px)}38%{transform:translateY(174px)}46%{transform:translateY(174px) scale(.65)}52%{transform:translateY(174px);opacity:1}58%,100%{transform:translateY(174px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.demo .tap{transform:translateY(174px)}}
