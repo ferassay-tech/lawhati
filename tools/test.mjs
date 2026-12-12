@@ -212,6 +212,7 @@ for (const [name, width, height] of [['phone', 360, 740], ['phone-wide', 740, 36
   for (const l of everywhere) {
     await page.locator('#home').tap(); await onMap(page);
     await tapStone(page, l.id); await onLevel(page, l.id);
+    if (['w1-rain', 'w1-loops', 'w2-semicircle'].includes(l.id)) { await page.waitForTimeout(150); await page.screenshot({ path: `test-shots/${l.id}-${name}.png` }); }
     await draw(touch, await route(page, l));
     if (await page.locator('#party.show i.on').count() !== 3) bad.push(l.id);
   }
