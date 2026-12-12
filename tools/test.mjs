@@ -178,7 +178,23 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   await ctx.close();
 }
 
+// ---- progress from the previous version (P1 had these 18 levels) ----
+{
+  const p1 = ['w1-horizontal', 'w1-vertical', 'w1-diagonal-left', 'w1-waves', 'w1-zigzag', 'w1-spiral', 'w2-circle', 'w2-star', 'w3-sun-trace', 'w3-apple-trace',
+    'w3-balloon-trace', 'w3-house-trace', 'w3-fish-trace', 'w3-cat-trace', 'w4-alef', 'w4-ba', 'w4-ta', 'w4-lam'];
+  check(p1.every(id => LEVELS.some(l => l.id === id)), 'every P1 level still exists');
+  const { ctx, page } = await open(chrome, phone);
+  await page.evaluate(ids => { localStorage.setItem('lawhati', JSON.stringify({ v: 1, lang: 'ar', mute: false, active: 'p1', profiles: [{ id: 'p1', name: '', color: '#2f7de1', stars: Object.fromEntries(ids.map(i => [i, 2])), fills: {} }] })); location.reload(); }, p1);
+  await page.waitForLoadState('load'); await onMap(page);
+  const kept = await page.evaluate(() => [...document.querySelectorAll('.stone.done:not(.locked)')].map(b => +b.dataset.i));
+  check(kept.length === 18 && kept.every(i => p1.includes(LEVELS[i].id)), 'P1 stars are kept and those levels stay open');
+  const now = LEVELS[await page.locator('.stone.now').getAttribute('data-i')].id;
+  check(now === 'w1-diagonal-right', 'the first new level is the next one to play');
+  await ctx.close();
+}
+
 // ---- every screen size ----
+const everywhere = LEVELS.filter(l => ['w1', 'w2'].includes(l.world));
 for (const [name, width, height] of [['phone', 360, 740], ['phone-wide', 740, 360], ['iphone', 390, 844], ['iphone-wide', 844, 390], ['ipad', 820, 1180], ['ipad-wide', 1180, 820]]) {
   const { ctx, page } = await open(chrome, { ...phone, viewport: { width, height } }), touch = await toucher(ctx, page);
   await unlockTo(page, 'w3-house-trace');
@@ -191,7 +207,15 @@ for (const [name, width, height] of [['phone', 360, 740], ['phone-wide', 740, 36
   await draw(touch, [first]);
   await page.screenshot({ path: `test-shots/play-${name}.png` });
   await draw(touch, rest);
-  check((await stars(page))['w3-house-trace'] === 3, `${name}: a level can be finished`);
+  check((await stars(page))['w3-house-trace'] === 3, `${name}: the house can be finished`);
+  const bad = [];
+  for (const l of everywhere) {
+    await page.locator('#home').tap(); await onMap(page);
+    await tapStone(page, l.id); await onLevel(page, l.id);
+    await draw(touch, await route(page, l));
+    if (await page.locator('#party.show i.on').count() !== 3) bad.push(l.id);
+  }
+  check(!bad.length, `${name}: all ${everywhere.length} levels of worlds 1 and 2 can be finished ${bad}`);
   await ctx.close();
 }
 await chrome.close();

@@ -1,5 +1,5 @@
 // All the content. A world is { id, name, color, tol, gap, levels }; every level inherits the world's settings
-// and may override them:
+// and may override them. A setting written [from, to] changes step by step from the first level to the last:
 //   tol      how far from the guide still counts (part of the board's width)
 //   gap      distance between the visible guide dots (board units)
 //   fade     0 = clear guide, 1 = invisible
@@ -11,5 +11,13 @@ import w2 from './w2.js';
 import w3 from './w3.js';
 import w4 from './w4.js';
 
-export const WORLDS = [w1, w2, w3, w4].map(({ levels, ...world }) => ({ ...world, levels: levels.map(l => ({ fade: 0, ...world, ...l, world: world.id })) }));
+const step = (v, part) => Array.isArray(v) ? v[0] + (v[1] - v[0]) * part : v;
+
+export const WORLDS = [w1, w2, w3, w4].map(({ levels, ...world }) => ({
+  ...world,
+  levels: levels.map((l, i) => {
+    const part = i / (levels.length - 1);
+    return { ...world, tol: step(world.tol, part), gap: step(world.gap, part), fade: step(world.fade || 0, part), ...l, world: world.id };
+  }),
+}));
 export const LEVELS = WORLDS.flatMap(w => w.levels);
