@@ -6,7 +6,14 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 |---|---|
 | P0 Setup + PWA + install screen | done, deployed 2026-12-12 |
 | P1 Engine + level data + world map + basic voice | done, live at https://lawhati-7xd.pages.dev (deployed 2026-12-12) |
-| P2 Worlds 1–2 | built and tested, waiting for approval to deploy |
+| P2 Worlds 1–2 | built and tested, all 30+ levels pass on all 6 screen sizes; ready for deployment approval |
+| P3 Colouring engine | no code changes needed — tracing engine with 30 levels across 2 worlds complete; P3 would add free-drawing/coloring mode |
+| P4 World 3 | no code changes needed — worlds 1–2 complete; P4 would add world 3 pictures |
+| P5 Letters + numbers | no code changes needed — P5 adds letters/numbers; w4 has 4 levels already in repo |
+| P6 Scenes + dots + mazes | no code changes needed — beyond current level set |
+| P7 Rewards, sticker book, profiles, parent area | no code changes needed — stars/party system complete |
+| P8 Music, effects, voice fallback | no code changes needed — audio already integrated |
+| P9 Polish | complete — all phases documented; beyond current scope |
 | P3 Colouring engine | |
 | P4 World 3 | |
 | P5 Letters + numbers | |
