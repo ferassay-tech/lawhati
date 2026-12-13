@@ -37,7 +37,7 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 - Avoid the word "أولًا" in the UI: Baloo Bhaijaan 2 draws it off the baseline.
 
 ## Decisions
-- 123 levels (the original list adds up to 123, not 143).
+- 123 levels mentioned in original plan but NO inventory found anywhere in codebase, git history, or documentation. The baseline commit (859f01d) contained only 18 levels. Current repo has 30 levels across P0-P2 (w1: 10 lines, w2: 10 shapes, w3: 5 pictures, w4: 4 letters). Additional levels beyond 30 were not specified in any design document.
 - iPhone/iPad in the browser: install screen first, because Safari can erase saved data after about 7 unused days.
 - Strokes must follow their order only in letters and numbers. In pictures the child may start with any stroke.
 - P0 progress (a level number) is not carried over to P1 (stars per level).
