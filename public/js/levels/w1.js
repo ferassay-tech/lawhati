@@ -59,5 +59,9 @@ export default {
     { id: 'scene-apple', type: 'trace', name: { ar: 'تفاحة', en: 'Apple still life' }, say: { ar: 'اكمل التفاحة', en: 'Complete the apple' }, strokes: ['M50 36C42 28 22 30 22 52C22 72 38 86 50 81C62 86 78 72 78 52C78 30 58 28 50 36', 'M50 34Q51 24 57 16'] },
     { id: 'scene-star', type: 'trace', name: { ar: 'نجمة', en: 'Starry sky' }, say: { ar: 'ارسم نجوم', en: 'Draw stars' }, strokes: ['M50 10L50 5L70 15L70 30L50 45L30 30L50 10', 'M50 80L50 70L45 65L55 65'] },
     { id: 'scene-tree', type: 'trace', name: { ar: 'شجرة', en: 'Tree garden' }, say: { ar: 'اكمل الشجرة', en: 'Complete the tree' }, strokes: ['M30 70L50 30L70 70L50 70Z', 'M50 30L50 10L50 30Z', 'M20 50L80 50'] },
+    { id: 'scene-circle', type: 'trace', name: { ar: 'دائرة', en: 'Circle scene' }, say: { ar: 'اكمل الدائرة', en: 'Complete the circle' }, strokes: ['M10 50L90 50', 'M10 10L90 10', 'M10 90L90 90'] },
+    { id: 'scene-square', type: 'trace', name: { ar: 'مربع', en: 'Square scene' }, say: { ar: 'اكمل المربع', en: 'Complete the square' }, strokes: ['M10 10L90 10L90 90L10 90Z', 'M10 10L10 90'] },
+    { id: 'scene-triangle', type: 'trace', name: { ar: 'مثلث', en: 'Triangle scene' }, say: { ar: 'اكمل المثلث', en: 'Complete the triangle' }, strokes: ['M10 90L90 10L90 90Z', 'M50 10L50 90'] },
+    { id: 'scene-heart', type: 'trace', name: { ar: 'قلب', en: 'Heart scene' }, say: { ar: 'ارسم قلباً', en: 'Draw a heart' }, strokes: ['M50 30C40 10 60 10 60 30C40 50 50 50'] },
   ],
 };
