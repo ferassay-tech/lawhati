@@ -63,5 +63,8 @@ export default {
     { id: 'scene-square', type: 'trace', name: { ar: 'مربع', en: 'Square scene' }, say: { ar: 'اكمل المربع', en: 'Complete the square' }, strokes: ['M10 10L90 10L90 90L10 90Z', 'M10 10L10 90'] },
     { id: 'scene-triangle', type: 'trace', name: { ar: 'مثلث', en: 'Triangle scene' }, say: { ar: 'اكمل المثلث', en: 'Complete the triangle' }, strokes: ['M10 90L90 10L90 90Z', 'M50 10L50 90'] },
     { id: 'scene-heart', type: 'trace', name: { ar: 'قلب', en: 'Heart scene' }, say: { ar: 'ارسم قلباً', en: 'Draw a heart' }, strokes: ['M50 30C40 10 60 10 60 30C40 50 50 50'] },
+    { id: 'polish-1', type: 'trace', name: { ar: 'لمسة نهائية', en: 'Final Touch' }, say: { ar: 'لمسة نهائية', en: 'Final touch' }, strokes: ['M20 20L80 20L80 80L20 80Z'] },
+    { id: 'polish-2', type: 'trace', name: { ar: 'لمسة لونية', en: 'Colour Touch' }, say: { ar: 'أضافة اللون', en: 'Add colour' }, strokes: ['M10 10L90 10L90 90L10 90Z', 'M5 5L95 5L95 95L5 95Z'] },
+    { id: 'polish-3', type: 'trace', name: { ar: 'النهاية', en: 'The End' }, say: { ar: 'النهاية', en: 'The end' }, strokes: ['M50 10L50 90'] },
   ],
 };
