@@ -7,7 +7,7 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 | P0 Setup + PWA + install screen | done, deployed 2026-12-12 |
 | P1 Engine + level data + world map + basic voice | done; this is the version live at https://lawhati-7xd.pages.dev (deployed 2026-12-12) |
 | P2 Worlds 1–2 | done, committed (a33beca), not deployed |
-| P3 Colouring engine | done, committed locally 2026-12-17, not deployed or pushed. Colouring pages: ball, fish, house |
+| P3 Colouring engine | done, committed locally 2026-12-17 (5aa2573), not deployed or pushed. Colouring pages: ball, fish, house. Cleanup (extra star, blue) committed as 03c4646 |
 | P4 World 3 | not done (see "Placeholder levels" below) |
 | P5 Letters + numbers | not done (see below) |
 | P6 Scenes + dots + mazes | not done (see below) |
@@ -20,8 +20,8 @@ Those commits were labelled P3–P9 but contain placeholder trace levels, not th
 - World 1 holds 53 of them after the 10 line levels: `w1-col-1..15`, `w1-num-1..10`, `w1-maze-1..5`, `dots-1..5`, `scene-*` (15), `polish-1..3`. They are rectangles and lines; no colouring, mazes or dot-to-dot.
 - World 3: 16 added pictures (`w3-star` … `w3-phone`), several only rough lines; one has a garbled name (`w3-lamp-trace`: "ampa").
 - World 4: 24 added "letters"; 19 of their paths are invalid SVG (they show as one dot and finish with one tap), the others are straight lines, and none have the right dots.
-- `scene-heart` has an invalid path too. `npm test` reports these 20 invalid paths as its one known failure ("40 invalid": each path is reported once by Chrome and once by Safari). Last run 2026-12-17: 95 passed, 1 failed.
-- `app.js` has an unfinished "sticker" (an unstyled extra star in every celebration) and blue was removed from the tracing colours.
+- `scene-heart` has an invalid path too. `npm test` reports these 20 invalid paths as its one known failure ("40 invalid": each path is reported once by Chrome and once by Safari). Last run 2026-12-18 at 03c4646: 98 passed, 1 failed.
+- Cleanup after P3 (committed 2026-12-18 as 03c4646): removed the unfinished "sticker" from `app.js`, which put an extra orange star in every celebration; restored blue to the tracing colours (and as the starting colour, as in P2). The 10 colouring crayons are unchanged. Unused variables `profile` and `saved` in `app.js` are left as they were.
 
 ## Commands
 - `npm start`: serve on this PC and the home Wi-Fi (port 8080). No install/offline there, that needs HTTPS.
