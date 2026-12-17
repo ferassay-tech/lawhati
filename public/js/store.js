@@ -15,4 +15,5 @@ export const state = read();
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* full or blocked: keep playing */ } };
 export const child = () => state.profiles.find(p => p.id === state.active) || state.profiles[0];
 export const starsOf = id => child().stars[id] || 0;
+export const saveFills = (id, fills) => { (child().fills ||= {})[id] = fills; save(); };
 export const addStars = (id, n) => { child().stars[id] = Math.max(starsOf(id), n); save(); };

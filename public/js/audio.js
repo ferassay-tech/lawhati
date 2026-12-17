@@ -19,6 +19,7 @@ const tone = (f, d = .12, v = .12, when = 0) => {
 let lastTick = 0;
 export const tick = pct => { const now = performance.now(); if (now - lastTick > 90) { tone(500 + pct * 500, .07, .06); lastTick = now; } };
 export const strokeDone = () => tone(880, .2, .1);
+export const pop = () => tone(620 + Math.random() * 300, .16, .13);
 export const nope = () => tone(220, .15, .08);
 export const cheer = () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .3, .15, i * .11));
 

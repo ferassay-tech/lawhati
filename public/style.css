@@ -59,13 +59,29 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border
 #tools{display:grid;grid-template-columns:repeat(4,var(--btn));gap:10px 14px;justify-content:center;padding:0 12px 14px}
 .col{width:var(--btn);height:var(--btn);border-radius:50%;border:5px solid #fff;box-shadow:0 3px 0 #0003}
 .col.on{transform:scale(1.12);border-color:#ffd23f}
-@media (min-width:640px){#tools{grid-template-columns:repeat(8,var(--btn))}}
+
+/* ---- colouring ---- */
+.page,.card{position:absolute;display:none}
+#play.colour .page,#play.colour .card{display:block}
+#play.colour canvas,#play.colour .start,#play.colour .hint,#play.colour .col,#play:not(.colour) .crayon,#play:not(.colour) #undo{display:none}
+.page{inset:0;width:100%;height:100%;touch-action:none}
+.page .region{transition:fill .2s;cursor:pointer}
+.page .lines,.card .lines{fill:none;stroke:#3b2a1a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.page .lines{stroke-width:2.2}
+.card{left:-12px;top:-16px;width:26%;height:26%;padding:4px;background:#fff;border-radius:10px;box-shadow:0 3px 8px #0004;transform:rotate(-5deg);pointer-events:none}
+.crayon{width:var(--btn);height:var(--btn);border-radius:50%;border:5px solid #fff;box-shadow:0 3px 0 #0003;background:var(--c)}
+.crayon.on{transform:scale(1.12);border-color:#3b2a1a}
+#play.colour #tools{grid-template-columns:repeat(5,var(--btn));gap:8px 4px}
+.stone>svg.painted{stroke:#3b2a1a;stroke-width:3}
+@media (min-width:640px){#tools{grid-template-columns:repeat(8,var(--btn))}#play.colour #tools{grid-template-columns:repeat(7,var(--btn));gap:10px 14px}}
 @media (orientation:landscape) and (max-height:600px){
 #play{flex-direction:row}
 #play header{flex-direction:column;width:130px;padding:12px 8px}
 #play #name{font-size:22px;padding:2px 14px;text-align:center}
 #stage{margin:14px 4px 18px}
 #tools{grid-template-columns:repeat(2,var(--btn));align-content:center;padding:0 12px}
+#play.colour #tools{grid-template-columns:repeat(3,var(--btn));gap:6px}
+#play.colour #undo{grid-column-start:1}
 }
 
 /* ---- celebration ---- */

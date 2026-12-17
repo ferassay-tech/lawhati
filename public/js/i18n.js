@@ -7,6 +7,7 @@ const TEXT = {
   again: { ar: 'اسمع مرة ثانية', en: 'Hear it again' },
   sound: { ar: 'الصوت', en: 'Sound' },
   color: { ar: 'لون', en: 'Colour' },
+  undo: { ar: 'تراجع', en: 'Undo' },
   locked: { ar: 'مقفل', en: 'Locked' },
 };
 export const PRAISE = {

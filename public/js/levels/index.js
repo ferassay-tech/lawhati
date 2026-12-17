@@ -5,6 +5,9 @@
 //   fade     0 = clear guide, 1 = invisible
 //   ordered  strokes must be drawn in order (letters and numbers)
 // A level: { id, type: 'trace', name: {ar,en}, say: {ar,en}, strokes: ['M…' | { dot: [x, y] }] }
+//   or a colouring page: { id, type: 'colour', name, say, regions: [{ d: 'M…Z', c: crayon }], details: ['M…'] }
+//   regions are closed paths drawn in order (later ones on top), c is a name from CRAYONS in colour.js;
+//   details are lines that are never coloured. Keep every region at least about 10 units across.
 // Never change or reuse an id: saved progress points to it.
 import w1 from './w1.js';
 import w2 from './w2.js';

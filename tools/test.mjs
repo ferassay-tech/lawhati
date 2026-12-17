@@ -3,6 +3,7 @@ import { chromium, webkit, devices } from 'playwright';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { serve, override } from './serve.mjs';
 import { LEVELS } from '../public/js/levels/index.js';
+import { CRAYONS } from '../public/js/colour.js';
 
 const PORT = 8099, APP = `http://localhost:${PORT}/`;
 mkdirSync('test-shots', { recursive: true });
@@ -17,6 +18,8 @@ const onDisk = readdirSync('public', { recursive: true, withFileTypes: true }).f
 check(listed.join() === onDisk.join(), `offline list has every file (${onDisk.length})`);
 check(new Set(LEVELS.map(l => l.id)).size === LEVELS.length, `${LEVELS.length} levels, all ids different`);
 check(LEVELS.every(l => l.name.ar && l.name.en && l.say.ar && l.say.en), 'every level has Arabic and English words');
+const COLOURING = LEVELS.filter(l => l.type === 'colour');
+check(COLOURING.length >= 3 && COLOURING.every(l => l.regions.length && l.regions.every(r => CRAYONS[r.c])), `${COLOURING.length} colouring pages, every reference colour is a crayon`);
 
 // ---- helpers ----
 let server = await serve(PORT);
@@ -46,10 +49,33 @@ const route = (page, level, shift = 0) => page.evaluate(([strokes, shift]) => {
   return strokes.map(s => {
     if (s.dot) return [at(...s.dot)];
     const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', s);
-    const len = p.getTotalLength(), n = Math.ceil(len / 4);
+    const len = p.getTotalLength(), n = Math.max(1, Math.ceil(len / 4));
     return Array.from({ length: n + 1 }, (_, i) => { const q = p.getPointAtLength(len * i / n); return at(q.x, q.y); });
   });
 }, [level.strokes, shift]);
+// colouring: the middle of each region on screen (the spot furthest from any outline, not covered by a later region)
+const spots = page => page.evaluate(() => {
+  const svg = document.querySelector('#board .page'), paths = [...svg.querySelectorAll('.region')], r = svg.getBoundingClientRect();
+  const edges = paths.flatMap(p => { const len = p.getTotalLength(), n = Math.ceil(len); return Array.from({ length: n }, (_, k) => p.getPointAtLength(len * k / n)); });
+  return paths.map((p, i) => {
+    let best = null, far = -1;
+    for (let x = 1; x < 100; x += 1.5) for (let y = 1; y < 100; y += 1.5) {
+      const pt = new DOMPoint(x, y);
+      if (!p.isPointInFill(pt) || paths.slice(i + 1).some(q => q.isPointInFill(pt))) continue;
+      const d = Math.min(...edges.map(e => Math.hypot(e.x - x, e.y - y)));
+      if (d > far) { far = d; best = [x, y]; }
+    }
+    return [r.left + best[0] / 100 * r.width, r.top + best[1] / 100 * r.height];
+  });
+});
+const boardPoint = (page, x, y) => page.evaluate(([x, y]) => { const r = document.querySelector('#board .page').getBoundingClientRect(); return [r.left + x / 100 * r.width, r.top + y / 100 * r.height]; }, [x, y]);
+const fillsNow = page => page.$$eval('#board .page .region', ps => ps.map(p => p.getAttribute('fill')));
+const tap = async (touch, pt) => { await touch('touchStart', pt); await touch('touchEnd'); };
+const crayon = (page, k) => page.locator(`.crayon[data-k="${k}"]`).tap();
+const paint = async (page, touch, level, pick = r => r.c) => {
+  const at = await spots(page);
+  for (const [i, r] of level.regions.entries()) { await crayon(page, pick(r, i)); await tap(touch, at[i]); }
+};
 const draw = async (touch, strokes) => {
   for (const [first, ...rest] of strokes) { await touch('touchStart', first); for (const p of rest) await touch('touchMove', p); await touch('touchEnd'); }
 };
@@ -62,7 +88,7 @@ const unlockTo = (page, id) => page.evaluate(ids => { // finish everything befor
   localStorage.setItem('lawhati', JSON.stringify({ v: 1, profiles: [{ id: 'p1', name: '', stars: Object.fromEntries(ids.map(i => [i, 1])), fills: {} }] })); location.reload();
 }, LEVELS.slice(0, LEVELS.findIndex(l => l.id === id)).map(l => l.id)).then(() => page.waitForLoadState('load')).then(() => onMap(page));
 const tooSmall = page => page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent).filter(b => b.offsetWidth < 64 || b.offsetHeight < 64).length);
-const allOnScreen = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(sel)].every(e => { const r = e.getBoundingClientRect(); return r.width && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }), sel);
+const allOnScreen = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => { const r = e.getBoundingClientRect(); return r.width && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }), sel);
 
 const phone = { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const chrome = await chromium.launch({ channel: 'chrome' });
@@ -77,15 +103,23 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   check(await page.locator('#play').isHidden(), 'a locked level does not open');
   await tapStone(page, LEVELS[0].id);
   let good = 0;
+  const stuck = [], fewer = [];
   for (const [i, l] of LEVELS.entries()) {
-    if (!await onLevel(page, l.id)) { console.log('  never reached', l.id); break; }
-    await draw(touch, await route(page, l));
-    const got = (await stars(page))[l.id];
-    if (got === 3) good++; else console.log('  careful tracing gave', got, 'stars on', l.id);
-    if (!got) { await page.locator('#home').tap(); break; }
+    if (!await onLevel(page, l.id)) { stuck.push(l.id + ' (not reached)'); break; }
+    if (l.type === 'colour') await paint(page, touch, l);
+    else await draw(touch, await route(page, l));
+    const got = await page.waitForFunction(id => JSON.parse(localStorage.getItem('lawhati') || '{"profiles":[{"stars":{}}]}').profiles[0].stars[id], l.id, { timeout: l.type === 'colour' ? 4000 : 600 }).then(h => h.jsonValue(), () => 0);
+    if (got === 3) good++; else if (got) fewer.push(`${l.id}=${got}`);
     if (l.id === 'w3-house-trace') { await page.waitForTimeout(900); await page.screenshot({ path: 'test-shots/win.png' }); }
+    if (!got) { // can't be finished: note it, and carry on from the next level
+      stuck.push(l.id);
+      if (i + 1 < LEVELS.length) { await page.locator('#home').tap(); await onMap(page); await page.evaluate(id => { const s = JSON.parse(localStorage.getItem('lawhati')); s.profiles[0].stars[id] = 1; localStorage.setItem('lawhati', JSON.stringify(s)); }, l.id); await page.reload(); await onMap(page); await tapStone(page, LEVELS[i + 1].id); }
+    }
   }
-  check(good === LEVELS.length, `real touch completes ${good}/${LEVELS.length} levels with 3 stars, each opening the next`);
+  check(good + fewer.length + stuck.length === LEVELS.length, `real touch reached all ${LEVELS.length} levels in order`);
+  check(COLOURING.every(l => !stuck.includes(l.id) && !fewer.some(f => f.startsWith(l.id + '='))), 'every colouring page finishes with 3 stars when coloured like the card');
+  check(!stuck.length, `every level can be finished by tracing its guide (${stuck.length} cannot: ${stuck.join(' ')})`);
+  check(!fewer.length, `careful tracing gives 3 stars everywhere (${fewer.join(' ')})`);
   check(await onMap(page), 'after the last level the map returns');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'test-shots/map-done.png' });
@@ -96,7 +130,8 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   await page.evaluate(() => navigator.serviceWorker.ready);
   server.close(); server.closeAllConnections();
   await page.reload();
-  check(await onMap(page) && Object.keys(await stars(page)).length === LEVELS.length && await page.locator('.stone.done').count() === LEVELS.length, 'offline reload works and keeps all progress');
+  const kept = JSON.stringify(await stars(page));
+  check(await onMap(page) && JSON.stringify(await stars(page)) === kept && await page.locator('.stone.done').count() === LEVELS.length, 'offline reload works and keeps all progress');
   await page.evaluate(() => document.fonts.ready);
   check(await page.evaluate(() => [...document.fonts].some(f => f.status === 'loaded')), 'offline font loads');
   server = await serve(PORT);
@@ -193,8 +228,64 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   await ctx.close();
 }
 
+// ---- colouring with real taps ----
+{
+  const { ctx, page } = await open(chrome, phone), touch = await toucher(ctx, page);
+  const house = LEVELS.find(l => l.id === 'w3-house-colour'), WHITE = '#fff';
+  await unlockTo(page, house.id); await tapStone(page, house.id); await onLevel(page, house.id);
+  check(await page.locator('#board .page').isVisible() && await page.locator('#board canvas').isHidden() && await page.locator('#board .card').isVisible(), 'colouring page and reference card show, tracing board hidden');
+  check((await page.locator('.crayon').count()) === 10 && await page.locator('#tools .col:visible').count() === 0, '10 crayons, no tracing colours');
+  await page.screenshot({ path: 'test-shots/colour-empty.png' });
+  const at = await spots(page), names = Object.keys(CRAYONS);
+  let exact = true;
+  for (const i of house.regions.keys()) {
+    const before = await fillsNow(page);
+    await crayon(page, names[i + 5]); await tap(touch, at[i]);
+    const after = await fillsNow(page);
+    exact &&= after.every((f, k) => k === i ? f === CRAYONS[names[i + 5]] : f === before[k]);
+  }
+  check(exact, 'each tap fills exactly the region under the finger (walls, roof, door, window)');
+  await page.locator('#undo').tap(); await page.locator('#undo').tap();
+  const undone = await fillsNow(page);
+  check(undone[3] === WHITE && undone[2] === WHITE && undone[1] === CRAYONS[names[6]], 'undo takes back the last fills, one at a time');
+  await crayon(page, 'red'); await tap(touch, await boardPoint(page, 24, 70));
+  check((await fillsNow(page))[0] === CRAYONS.red, 'a tap just outside the wall still fills the wall');
+  const keep = await fillsNow(page);
+  await tap(touch, await boardPoint(page, 4, 96));
+  check(JSON.stringify(await fillsNow(page)) === JSON.stringify(keep), 'a tap far from the picture changes nothing');
+
+  // any colours finish, with 2 stars, and not before the child has had a moment
+  await crayon(page, 'purple');
+  for (const p of at) await tap(touch, p);
+  await page.waitForTimeout(500);
+  check(!await page.locator('#party.show').count() && !(await stars(page))[house.id], 'no celebration right after the last fill');
+  check(await page.waitForFunction(id => JSON.parse(localStorage.getItem('lawhati')).profiles[0].stars[id], house.id, { timeout: 3000 }).then(() => true, () => false)
+    && (await stars(page))[house.id] === 2, 'all purple still finishes, with 2 stars');
+  await page.screenshot({ path: 'test-shots/colour-any.png' });
+
+  // a change of mind before the celebration counts; matching the card earns the third star
+  await page.locator('#home').tap(); await onMap(page); await tapStone(page, house.id); await onLevel(page, house.id);
+  check((await fillsNow(page)).every(f => f === WHITE), 'replaying starts with a blank page');
+  await paint(page, touch, house, (r, i) => i === 1 ? 'purple' : r.c);
+  await page.waitForTimeout(600);
+  await crayon(page, 'red'); await tap(touch, (await spots(page))[1]);
+  await page.waitForTimeout(700);
+  check(!await page.locator('#party.show').count(), 'changing a colour restarts the wait');
+  await page.waitForTimeout(1300);
+  await page.screenshot({ path: 'test-shots/colour-win.png' });
+  check((await stars(page))[house.id] === 3, 'matching the card gives 3 stars');
+  await page.reload(); await onMap(page);
+  const saved = await page.evaluate(id => JSON.parse(localStorage.getItem('lawhati')).profiles[0].fills[id], house.id);
+  check(JSON.stringify(saved) === JSON.stringify(house.regions.map(r => r.c)) && (await stars(page))[house.id] === 3, "the child's colours and stars survive a reload");
+  check(await stone(page, house.id).locator('svg.painted').count() === 1, 'the map stone shows the coloured picture');
+  await stone(page, house.id).scrollIntoViewIfNeeded(); await page.screenshot({ path: 'test-shots/colour-map.png' });
+  await ctx.close();
+}
+
 // ---- every screen size ----
-const everywhere = LEVELS.filter(l => ['w1', 'w2'].includes(l.world));
+const P2_IDS = ['w1-horizontal', 'w1-vertical', 'w1-diagonal-left', 'w1-diagonal-right', 'w1-rain', 'w1-waves', 'w1-zigzag', 'w1-arches', 'w1-loops', 'w1-spiral',
+  'w2-circle', 'w2-oval', 'w2-square', 'w2-rectangle', 'w2-triangle', 'w2-cross', 'w2-diamond', 'w2-semicircle', 'w2-heart', 'w2-star'];
+const everywhere = LEVELS.filter(l => P2_IDS.includes(l.id));
 for (const [name, width, height] of [['phone', 360, 740], ['phone-wide', 740, 360], ['iphone', 390, 844], ['iphone-wide', 844, 390], ['ipad', 820, 1180], ['ipad-wide', 1180, 820]]) {
   const { ctx, page } = await open(chrome, { ...phone, viewport: { width, height } }), touch = await toucher(ctx, page);
   await unlockTo(page, 'w3-house-trace');
@@ -217,6 +308,20 @@ for (const [name, width, height] of [['phone', 360, 740], ['phone-wide', 740, 36
     if (await page.locator('#party.show i.on').count() !== 3) bad.push(l.id);
   }
   check(!bad.length, `${name}: all ${everywhere.length} levels of worlds 1 and 2 can be finished ${bad}`);
+  await page.locator('#home').tap(); await onMap(page);
+  await unlockTo(page, COLOURING.at(-1).id); // open every colouring page
+  for (const l of COLOURING) {
+    await page.locator('#home').tap().catch(() => {}); await onMap(page);
+    await tapStone(page, l.id); await onLevel(page, l.id);
+    if (l.id === 'w3-fish-colour') {
+      const small = await tooSmall(page);
+      check(!small && await allOnScreen(page, '#play button, #board'), `${name}: colouring page, crayons and undo on screen, at least 64 px`);
+    }
+    await paint(page, touch, l);
+    if (l.id === 'w3-fish-colour') await page.screenshot({ path: `test-shots/colour-${name}.png` });
+    if (!await page.waitForSelector('#party.show i.on:nth-child(3)', { timeout: 3000 }).then(() => true, () => false)) bad.push(l.id);
+  }
+  check(!bad.length, `${name}: all ${COLOURING.length} colouring pages can be finished ${bad}`);
   await ctx.close();
 }
 await chrome.close();
@@ -239,6 +344,15 @@ for (const [name, dev] of [['iphone', 'iPhone 14'], ['iphone-wide', 'iPhone 14 l
     for (const s of strokes) { send('pointerdown', s[0]); s.forEach(p => send('pointermove', p)); send('pointerup', s.at(-1)); }
   }, strokes);
   check((await stars(page))[LEVELS[0].id] === 3, `Safari ${name}: a level can be finished`);
+  const ball = LEVELS.find(l => l.id === 'w3-ball-colour');
+  await unlockTo(page, ball.id); await tapStone(page, ball.id); await onLevel(page, ball.id);
+  const spotsHere = await spots(page);
+  for (const [i, r] of ball.regions.entries()) {
+    await page.locator(`.crayon[data-k="${r.c}"]`).tap();
+    await page.evaluate(([x, y]) => document.querySelector('#board .page').dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, pointerId: 2, pointerType: 'touch', isPrimary: true, bubbles: true })), spotsHere[i]);
+  }
+  check(JSON.stringify(await fillsNow(page)) === JSON.stringify(ball.regions.map(r => CRAYONS[r.c])), `Safari ${name}: taps fill the ball's regions`);
+  check(await page.waitForFunction(id => JSON.parse(localStorage.getItem('lawhati')).profiles[0].stars[id] === 3, ball.id, { timeout: 3000 }).then(() => true, () => false), `Safari ${name}: the colouring page finishes`);
   await page.waitForTimeout(700);
   await page.screenshot({ path: `test-shots/safari-play-${name}.png` });
   await ctx.close();
@@ -246,6 +360,9 @@ for (const [name, dev] of [['iphone', 'iPhone 14'], ['iphone-wide', 'iPhone 14 l
 await safari.close();
 server.close();
 
-check(errors.length === 0, 'no console errors' + errors.map(e => '\n     ' + e).join(''));
+const badPaths = errors.filter(e => e.includes('<path> attribute d') || e.includes('Problem parsing d=')); // Chrome's and Safari's wording
+check(!badPaths.length, `every level drawing is a valid path (${new Set(badPaths).size} invalid)`);
+const other = errors.filter(e => !badPaths.includes(e));
+check(other.length === 0, 'no other console errors' + other.map(e => '\n     ' + e).join(''));
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);
