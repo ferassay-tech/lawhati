@@ -8,7 +8,7 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 | P1 Engine + level data + world map + basic voice | done; this is the version live at https://lawhati-7xd.pages.dev (deployed 2026-12-12) |
 | P2 Worlds 1–2 | done, committed (a33beca), not deployed |
 | P3 Colouring engine | done, committed locally 2026-12-17 (5aa2573), not deployed or pushed. Colouring pages: ball, fish, house. Cleanup (extra star, blue) committed as 03c4646 |
-| P4 World 3 | not done (see "Placeholder levels" below) |
+| P4 World 3 | done, committed locally 2026-12-18. 20 pictures, each drawn then coloured (40 levels), plus 9 extra drawings; the World 1 placeholders `w1-col-1..15`, `polish-1`, `polish-2` became the colouring pages, and 7 new drawing ids were added (car, butterfly, cake, umbrella, ice cream, duck, snail) |
 | P5 Letters + numbers | not done (see below) |
 | P6 Scenes + dots + mazes | not done (see below) |
 | P7 Rewards, sticker book, profiles, parent area | not done |
@@ -27,7 +27,8 @@ Those commits were labelled P3–P9 but contain placeholder trace levels, not th
 - `npm start`: serve on this PC and the home Wi-Fi (port 8080). No install/offline there, that needs HTTPS.
 - `npm test`: play the app on emulated phones and tablets; screenshots go to `test-shots/`.
 - `node tools/icons.mjs`: redraw the icons.
-- `node tools/sheet.mjs w2`: one picture of a world's drawings with start points (leave out `w2` for all).
+- `node tools/sheet.mjs w2`: one picture of a world's drawings with start points, colouring pages as their card (leave out `w2` for all).
+- `node tools/quick.mjs w3`: quick check while building: plays one world with real touch and lists levels that can't be finished.
 - Deploy: `npx wrangler@4 pages deploy public --project-name lawhati --branch main`
 
 ## Rules
