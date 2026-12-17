@@ -3,12 +3,15 @@ import { WORLDS, LEVELS } from './levels/index.js';
 import { starsOf } from './store.js';
 import { t, tr } from './i18n.js';
 import { CRAYONS } from './colour.js';
+import { preview } from './puzzle.js';
 
 const ROW = 124, SIDE = 60;
 const LOCK = '<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.4 5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg>';
 
-const picture = l => l.regions
+const picture = l => l.type === 'dots' || l.type === 'maze'
+  ? `<svg class="${l.type}" viewBox="0 0 100 100">${preview(l)}</svg>`
+  : l.regions
   ? `<svg class="painted" viewBox="0 0 100 100">${l.regions.map(r => `<path d="${r.d}" fill="${CRAYONS[r.c]}"/>`).join('')}</svg>`
   : `<svg viewBox="0 0 100 100">${l.strokes.map(s => s.dot ? `<circle cx="${s.dot[0]}" cy="${s.dot[1]}" r="3"/>` : `<path d="${s}"/>`).join('')}</svg>`;
 

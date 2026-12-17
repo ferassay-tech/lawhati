@@ -32,6 +32,15 @@ const play = {
     const [x, y, w, h] = await board('#board canvas'), at = ([a, b]) => [x + a / 100 * w, y + b / 100 * h];
     for (const s of l.strokes) await swipe(s.dot ? [at(s.dot)] : (await along(s, 4)).map(at));
   },
+  async dots(l) {
+    const [x, y, w, h] = await board('#board svg.game');
+    for (const [a, b] of l.dots) { await touch('touchStart', [x + a / 100 * w, y + b / 100 * h]); await touch('touchEnd'); }
+  },
+  async maze(l) { // walk the right way, in small moves like a finger
+    const [x, y, w, h] = await board('#board svg.game'), pts = [];
+    l.path.forEach((p, i) => { if (!i) return pts.push(p); const q = l.path[i - 1], n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 2); for (let k = 1; k <= n; k++) pts.push([q[0] + (p[0] - q[0]) * k / n, q[1] + (p[1] - q[1]) * k / n]); });
+    await swipe(pts.map(([a, b]) => [x + a / 100 * w, y + b / 100 * h]));
+  },
   async colour(l) {
     const spots = await page.evaluate(() => {
       const svg = document.querySelector('#board .page'), paths = [...svg.querySelectorAll('.region')], r = svg.getBoundingClientRect();

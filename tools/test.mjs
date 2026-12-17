@@ -76,6 +76,15 @@ const paint = async (page, touch, level, pick = r => r.c) => {
   const at = await spots(page);
   for (const [i, r] of level.regions.entries()) { await crayon(page, pick(r, i)); await tap(touch, at[i]); }
 };
+// puzzles: tap the dots in order; walk a maze along its path in small finger moves
+const gamePoint = (page, pts) => page.evaluate(pts => { const r = document.querySelector('#board svg.game').getBoundingClientRect(); return pts.map(([x, y]) => [r.left + x / 100 * r.width, r.top + y / 100 * r.height]); }, pts);
+const along = path => path.flatMap((p, i) => { if (!i) return [p]; const q = path[i - 1], n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 2); return Array.from({ length: n }, (_, k) => [q[0] + (p[0] - q[0]) * (k + 1) / n, q[1] + (p[1] - q[1]) * (k + 1) / n]); });
+const solve = async (page, touch, l) => {
+  if (l.type === 'dots') { for (const pt of await gamePoint(page, l.dots)) await tap(touch, pt); return; }
+  const [first, ...rest] = await gamePoint(page, along(l.path));
+  await touch('touchStart', first); for (const pt of rest) await touch('touchMove', pt); await touch('touchEnd');
+};
+const heroAt = page => page.$eval('#board .game .hero', g => g.getAttribute('transform').match(/[\d.]+/g).map(Number));
 const draw = async (touch, strokes) => {
   for (const [first, ...rest] of strokes) { await touch('touchStart', first); for (const p of rest) await touch('touchMove', p); await touch('touchEnd'); }
 };
@@ -110,8 +119,9 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   for (const [i, l] of LEVELS.entries()) {
     if (!await onLevel(page, l.id)) { stuck.push(l.id + ' (not reached)'); break; }
     if (l.type === 'colour') await paint(page, touch, l);
+    else if (l.type === 'dots' || l.type === 'maze') await solve(page, touch, l);
     else await draw(touch, await route(page, l));
-    const got = await page.waitForFunction(id => JSON.parse(localStorage.getItem('lawhati') || '{"profiles":[{"stars":{}}]}').profiles[0].stars[id], l.id, { timeout: l.type === 'colour' ? 4000 : 600 }).then(h => h.jsonValue(), () => 0);
+    const got = await page.waitForFunction(id => JSON.parse(localStorage.getItem('lawhati') || '{"profiles":[{"stars":{}}]}').profiles[0].stars[id], l.id, { timeout: l.type === 'trace' ? 600 : 4000 }).then(h => h.jsonValue(), () => 0);
     if (got === 3) good++; else if (got) fewer.push(`${l.id}=${got}`);
     if (l.id === 'w3-house-trace') { await page.waitForTimeout(900); await page.screenshot({ path: 'test-shots/win.png' }); }
     if (!got) { // can't be finished: note it, and carry on from the next level
@@ -286,6 +296,35 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   check(JSON.stringify(saved) === JSON.stringify(house.regions.map(r => r.c)) && (await stars(page))[house.id] === 3, "the child's colours and stars survive a reload");
   check(await stone(page, house.id).locator('svg.painted').count() === 1, 'the map stone shows the coloured picture');
   await stone(page, house.id).scrollIntoViewIfNeeded(); await page.screenshot({ path: 'test-shots/colour-map.png' });
+  await ctx.close();
+}
+
+// ---- puzzles: dots only in order, a maze never lets the character through a wall, and nobody loses ----
+{
+  const { ctx, page } = await open(chrome, phone), touch = await toucher(ctx, page);
+  const kite = LEVELS.find(l => l.id === 'dots-1');
+  await unlockTo(page, 'dots-1'); await tapStone(page, 'dots-1'); await onLevel(page, 'dots-1');
+  const pts = await gamePoint(page, kite.dots);
+  await tap(touch, pts[2]); await tap(touch, pts[1]);
+  check(await page.locator('#board .game .dot.on').count() === 0, 'dots: touching a later dot first does nothing');
+  await tap(touch, pts[0]); await tap(touch, pts[2]);
+  check(await page.locator('#board .game .dot.on').count() === 1, 'dots: only the next dot joins');
+  await tap(touch, pts[1]); await tap(touch, pts[2]); await tap(touch, pts[3]);
+  check(await page.waitForFunction(() => document.querySelector('#board .game.won')).then(() => true, () => false), 'dots: the picture appears when the last dot is joined');
+  check(await page.waitForFunction(() => JSON.parse(localStorage.getItem('lawhati')).profiles[0].stars['dots-1'] === 3, null, { timeout: 4000 }).then(() => true, () => false), 'dots: 3 stars');
+
+  const maze = LEVELS.find(l => l.id === 'w1-maze-1');
+  await page.locator('#home').tap(); await onMap(page);
+  await tapStone(page, 'w1-maze-1'); await onLevel(page, 'w1-maze-1');
+  const [start] = await gamePoint(page, [maze.path[0]]), [goal] = await gamePoint(page, [maze.path.at(-1)]);
+  await touch('touchStart', start); // straight at the goal, across the walls
+  for (let k = 1; k <= 30; k++) await touch('touchMove', [start[0] + (goal[0] - start[0]) * k / 30, start[1] + (goal[1] - start[1]) * k / 30]);
+  await touch('touchEnd');
+  const [hx, hy] = await heroAt(page);
+  const wayDist = Math.min(...[maze.path, ...maze.branches].flatMap(w => w.slice(1).map((q, i) => { const a = w[i], dx = q[0] - a[0], dy = q[1] - a[1], k = Math.max(0, Math.min(1, ((hx - a[0]) * dx + (hy - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(hx - a[0] - k * dx, hy - a[1] - k * dy); })));
+  check(wayDist <= 7 && !await page.locator('#board .game.won').count() && await page.locator('#play').isVisible(), 'maze: going through a wall just stops the character inside the path, no losing');
+  await solve(page, touch, maze);
+  check(await page.waitForFunction(() => JSON.parse(localStorage.getItem('lawhati')).profiles[0].stars['w1-maze-1'] === 3, null, { timeout: 4000 }).then(() => true, () => false), 'maze: following the path reaches the goal, 3 stars');
   await ctx.close();
 }
 

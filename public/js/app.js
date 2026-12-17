@@ -3,6 +3,7 @@ import { state, save, addStars, saveFills } from './store.js';
 import { t, tr, PRAISE } from './i18n.js';
 import { createTrace } from './trace.js';
 import { createColour, CRAYONS } from './colour.js';
+import { createPuzzle } from './puzzle.js';
 import { drawMap, isOpen } from './map.js';
 import * as audio from './audio.js';
 
@@ -14,11 +15,12 @@ const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const quiet = () => { timers.forEach(clearTimeout); timers = []; $('party').classList.remove('show'); audio.hush(); };
 
 const trace = createTrace($('board'), { onHit: audio.tick, onStroke: audio.strokeDone, onWin: win });
+const puzzle = createPuzzle($('board'), { onStep: audio.tick, onReveal: l => { audio.strokeDone(); if (l.sayDone) audio.say(tr(l.sayDone)); }, onWin: win });
 const colour = createColour($('board'), { onFill: audio.pop, onWin: (stars, fills) => { saveFills(level.id, fills); win(stars); } });
 
 // ---- screens ----
 function showMap() {
-  quiet(); trace.stop(); colour.stop(); level = null;
+  quiet(); trace.stop(); colour.stop(); puzzle.stop(); level = null;
   if (updateReady) return location.reload();
   $('play').hidden = true; $('map').hidden = false;
   drawMap($('worlds'));
@@ -28,9 +30,11 @@ function play(i) {
   $('map').hidden = true; $('play').hidden = false; $('play').dataset.level = level.id;
   $('name').textContent = tr(level.name);
   $('board').querySelector('.deco').innerHTML = (level.deco || []).map(d => `<path d="${d.d}" fill="${CRAYONS[d.c]}"/>`).join('');
-  const painting = level.type === 'colour';
-  $('play').classList.toggle('colour', painting);
-  if (painting) { trace.stop(); colour.start(level); } else { colour.stop(); trace.start(level); }
+  const kind = level.type, game = kind === 'dots' || kind === 'maze';
+  $('play').classList.toggle('colour', kind === 'colour');
+  $('play').classList.toggle('puzzle', game);
+  trace.stop(); colour.stop(); puzzle.stop();
+  if (kind === 'colour') colour.start(level); else if (game) puzzle.start(level); else trace.start(level);
   audio.say(tr(level.say));
 }
 function win(stars) {

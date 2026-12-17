@@ -8,6 +8,7 @@
 //   or a colouring page: { id, type: 'colour', name, say, regions: [{ d: 'M…Z', c: crayon }], details: ['M…'] }
 //   regions are closed paths drawn in order (later ones on top), c is a name from CRAYONS in colour.js;
 //   details are lines that are never coloured. Keep every region at least about 10 units across.
+//   or a puzzle: type 'dots' or 'maze', format in w7.js.
 // Any level may add deco: [{ d, c }], small coloured pictures behind the drawing (things to count).
 // Never change or reuse an id: saved progress points to it.
 import w1 from './w1.js';
@@ -15,10 +16,12 @@ import w2 from './w2.js';
 import w3 from './w3.js';
 import w4 from './w4.js';
 import w5 from './w5.js';
+import w6 from './w6.js';
+import w7 from './w7.js';
 
 const step = (v, part) => Array.isArray(v) ? v[0] + (v[1] - v[0]) * part : v;
 
-export const WORLDS = [w1, w2, w3, w4, w5].map(({ levels, ...world }) => ({
+export const WORLDS = [w1, w2, w3, w4, w5, w6, w7].map(({ levels, ...world }) => ({
   ...world,
   levels: levels.map((l, i) => {
     const part = i / (levels.length - 1);
