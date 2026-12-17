@@ -1,34 +1,51 @@
-// Bodies first, then dots from right to left. Names are written out with vowel marks to help the voice.
+// The 28 letters in their standalone form, in alphabet order. The body is drawn first, then the dots from right to left.
+// Names are written out with vowel marks to help the voice. Lines sit on a baseline at y 66.
+import { circle } from './shapes.js';
+
+const letter = (id, ar, say, en, strokes) => ({ id, type: 'trace', name: { ar, en: ar }, say: { ar: say, en }, strokes });
+const dot = (x, y) => ({ dot: [x, y] });
+// shared bodies
+const bowl = 'M82 46C84 62 76 68 50 68C26 68 16 62 18 46';
+const hook = 'M30 38Q48 28 68 34L32 56C14 68 20 90 50 90C64 90 74 86 82 80'; // ج ح خ
+const dal = 'M40 34L64 58Q66 66 56 66H30';
+const ra = 'M60 42Q64 58 54 68Q42 80 22 82';
+const teeth = 'M86 46V58Q86 66 78 66Q70 66 70 58V50V58Q70 66 62 66Q54 66 54 58V50V64C54 84 42 88 32 88C18 88 12 78 14 64';
+const sad = 'M54 64Q58 44 76 44Q88 44 88 55Q88 66 76 66H54C54 84 42 88 32 88C18 88 12 78 14 64';
+const tah = 'M36 66Q40 44 60 44Q78 44 78 55Q78 66 62 66H22';
+const ain = 'M64 32Q56 24 46 28Q38 34 46 42Q52 46 64 46Q40 50 38 66Q38 86 58 86Q70 86 80 80';
+
 export default {
   id: 'w4', name: { ar: 'حروف', en: 'Letters' }, color: '#8e4fd6', tol: .06, gap: 3.6, ordered: true,
+  // the guide starts to fade halfway through the alphabet
+  fade: [-.6, .6],
   levels: [
-    { id: 'w4-alef', type: 'trace', name: { ar: 'ا', en: 'ا' }, say: { ar: 'أَلِف', en: 'Alif' }, strokes: ['M50 16V84'] },
-    { id: 'w4-ba', type: 'trace', name: { ar: 'ب', en: 'ب' }, say: { ar: 'بَاء', en: 'Baa' }, strokes: ['M80 40C80 60 72 66 50 66C28 66 20 60 20 40', { dot: [50, 82] }] },
-    { id: 'w4-ta', type: 'trace', name: { ar: 'ت', en: 'ت' }, say: { ar: 'تَاء', en: 'Taa' }, strokes: ['M80 46C80 66 72 72 50 72C28 72 20 66 20 46', { dot: [59, 32] }, { dot: [41, 32] }] },
-    { id: 'w4-lam', type: 'trace', name: { ar: 'ل', en: 'ل' }, say: { ar: 'لَام', en: 'Laam' }, strokes: ['M62 14V62C62 84 28 84 28 62'] },
-    { id: 'w4-tha', type: 'trace', name: { ar: 'ث', en: 'Tha' }, say: { ar: 'ثَاء', en: 'Thaa' }, strokes: ['M80 50C80 70 68 70C60 70 42 70C30 70 22 70', { dot: [50, 82] }] },
-    { id: 'w4-jim', type: 'trace', name: { ar: 'ج', en: 'Jim' }, say: { ar: 'جِيم', en: 'Jim' }, strokes: ['M80 44C80 58 68 62C48 62 32 62C20 60 20 44'] },
-    { id: 'w4-haa', type: 'trace', name: { ar: 'ح', en: 'Haa' }, say: { ar: 'حَاء', en: 'Haa' }, strokes: ['M80 48C80 68 62 74C40 74 24 74C8 74 8 48C8 28 80 28'] },
-    { id: 'w4-khaa', type: 'trace', name: { ar: 'خ', en: 'Kha' }, say: { ar: 'خَاء', en: 'Khaa' }, strokes: ['M80 52C80 74 64 78C52 78 44 78C36 78 28 78C20 76 20 52'] },
-    { id: 'w4-daal', type: 'trace', name: { ar: 'د', en: 'Daal' }, say: { ar: 'دَال', en: 'Daal' }, strokes: ['M80 44C80 62 70 66C54 66 38 66C30 66 22 66C14 64 14 44'] },
-    { id: 'w4-thaal', type: 'trace', name: { ar: 'ذ', en: 'Dhal' }, say: { ar: 'ذَال', en: 'Dhal' }, strokes: ['M80 48C80 68 68 72C64 72 56 72C52 72 44 72C36 72 28 72C22 72 16 72'] },
-    { id: 'w4-ra', type: 'trace', name: { ar: 'ر', en: 'Ra' }, say: { ar: 'رَاء', en: 'Raa' }, strokes: ['M80 46C80 68 66 72C48 72 36 72C30 72 24 72C18 72 14 68C14 46'] },
-    { id: 'w4-zay', type: 'trace', name: { ar: 'ز', en: 'Zaa' }, say: { ar: 'زَاء', en: 'Zaa' }, strokes: ['M80 50C80 72 70 76C64 76 54 76C44 76 38 76C30 76 22 76C20 74 20 50'] },
-    { id: 'w4-sin', type: 'trace', name: { ar: 'س', en: 'Sin' }, say: { ar: 'سِين', en: 'Sin' }, strokes: ['M80 44C80 62 72 66C58 66 44 66C42 66 38 66C34 66 30 66C26 66 22 66'] },
-    { id: 'w4-shin', type: 'trace', name: { ar: 'ش', en: 'Shin' }, say: { ar: 'شِين', en: 'Shin' }, strokes: ['M80 48C80 68 74 74C62 74 48 74C54 74 44 74C48 74 40 74C36 74 28 74C24 74 16 74'] },
-    { id: 'w4-sad', type: 'trace', name: { ar: 'ص', en: 'Sad' }, say: { ar: 'صَاد', en: 'Sad' }, strokes: ['M80 52C80 74 72 80C68 80 54 80C44 80 38 80C30 80 26 80C22 80 14 80'] },
-    { id: 'w4-dad', type: 'trace', name: { ar: 'ض', en: 'Dad' }, say: { ar: 'ضَاد', en: 'Dad' }, strokes: ['M80 56C80 78 76 84C66 84 54 84C50 84 44 84C40 84 32 84C24 84 16 84'] },
-    { id: 'w4-tah', type: 'trace', name: { ar: 'ط', en: 'Tah' }, say: { ar: 'طَاء', en: 'Taa' }, strokes: ['M80 60C80 84 72 88C58 88 44 88C40 88 36 88C28 88 16 88'] },
-    { id: 'w4-zah', type: 'trace', name: { ar: 'ظ', en: 'Zah' }, say: { ar: 'ظَاء', en: 'Zaa' }, strokes: ['M80 64C80 88 76 92C64 92 54 92C50 92 44 92C36 92 28 92C24 92 16 92'] },
-    { id: 'w4-ain', type: 'trace', name: { ar: 'ع', en: "Ain" }, say: { ar: 'عَيْن', en: 'Ain' }, strokes: ['M50 16V84', { dot: [50, 82] }] },
-    { id: 'w4-ghain', type: 'trace', name: { ar: 'غ', en: "Ghain" }, say: { ar: 'غَيْن', en: 'Ghain' }, strokes: ['M50 16V84', { dot: [30, 32] }, { dot: [70, 32] }] },
-    { id: 'w4-faa', type: 'trace', name: { ar: 'ف', en: 'Fa' }, say: { ar: 'فَاء', en: 'Fa' }, strokes: ['M80 40C80 55 65 60C50 60 40 60C40 60 30 60C30 60 20 60C20 58 20 40'] },
-    { id: 'w4-qaf', type: 'trace', name: { ar: 'ق', en: 'Qaf' }, say: { ar: 'قَاف', en: 'Qaf' }, strokes: ['M80 44C80 58 70 64C56 64 44 64C44 64 36 64C36 64 28 64C28 64 20 64'] },
-    { id: 'w4-kaf', type: 'trace', name: { ar: 'ك', en: 'Kaf' }, say: { ar: 'كَاف', en: 'Kaf' }, strokes: ['M80 46C80 60 68 64C58 64 46 64C46 64 38 64C38 64 30 64C30 64 22 64'] },
-    { id: 'w4-mim', type: 'trace', name: { ar: 'م', en: 'Mim' }, say: { ar: 'مِيم', en: 'Mim' }, strokes: ['M50 10V90'] },
-    { id: 'w4-noon', type: 'trace', name: { ar: 'ن', en: 'Noon' }, say: { ar: 'نُون', en: 'Noon' }, strokes: ['M80 50C80 65 68 68C54 68 42 68C40 68 34 68C32 68 24 68C24 68 16 68'] },
-    { id: 'w4-ha', type: 'trace', name: { ar: 'هـ', en: 'Haa' }, say: { ar: 'هَاء', en: 'Haa' }, strokes: ['M80 48C80 62 70 64C56 64 44 64C44 64 36 64C36 64 28 64C28 64 20 64'] },
-    { id: 'w4-waaw', type: 'trace', name: { ar: 'و', en: 'Waw' }, say: { ar: 'وَا', en: 'Waw' }, strokes: ['M50 10L50 90'] },
-    { id: 'w4-yaa', type: 'trace', name: { ar: 'ي', en: 'Ya' }, say: { ar: 'يَاء', en: 'Ya' }, strokes: ['M50 10L50 90'] },
+    letter('w4-alef', 'ا', 'أَلِف', 'Alif', ['M50 16V80']),
+    letter('w4-ba', 'ب', 'بَاء', 'Baa', [bowl, dot(50, 82)]),
+    letter('w4-ta', 'ت', 'تَاء', 'Taa', [bowl, dot(58, 40), dot(42, 40)]),
+    letter('w4-tha', 'ث', 'ثَاء', 'Thaa', [bowl, dot(59, 44), dot(41, 44), dot(50, 31)]),
+    letter('w4-jim', 'ج', 'جِيم', 'Jeem', [hook, dot(52, 70)]),
+    letter('w4-haa', 'ح', 'حَاء', 'Haa', [hook]),
+    letter('w4-khaa', 'خ', 'خَاء', 'Khaa', [hook, dot(48, 18)]),
+    letter('w4-daal', 'د', 'دَال', 'Daal', [dal]),
+    letter('w4-thaal', 'ذ', 'ذَال', 'Thaal', [dal, dot(40, 20)]),
+    letter('w4-ra', 'ر', 'رَاء', 'Raa', [ra]),
+    letter('w4-zay', 'ز', 'زَاي', 'Zay', [ra, dot(60, 28)]),
+    letter('w4-sin', 'س', 'سِين', 'Seen', [teeth]),
+    letter('w4-shin', 'ش', 'شِين', 'Sheen', [teeth, dot(80, 34), dot(64, 34), dot(72, 22)]),
+    letter('w4-sad', 'ص', 'صَاد', 'Saad', [sad]),
+    letter('w4-dad', 'ض', 'ضَاد', 'Daad', [sad, dot(72, 32)]),
+    letter('w4-tah', 'ط', 'طَاء', 'Taa', [tah, 'M38 16V64']),
+    letter('w4-zah', 'ظ', 'ظَاء', 'Thaa', [tah, 'M38 16V64', dot(60, 30)]),
+    letter('w4-ain', 'ع', 'عَيْن', 'Ain', [ain]),
+    letter('w4-ghain', 'غ', 'غَيْن', 'Ghain', [ain, dot(50, 14)]),
+    letter('w4-faa', 'ف', 'فَاء', 'Faa', ['M74 54Q62 52 64 42Q66 34 74 34Q84 34 84 46Q84 64 70 66H26Q14 66 16 52', dot(74, 22)]),
+    letter('w4-qaf', 'ق', 'قَاف', 'Qaaf', ['M64 52Q54 50 56 40Q58 32 66 32Q76 32 76 44Q76 58 72 66Q64 86 44 86Q22 86 20 64', dot(72, 20), dot(58, 20)]),
+    letter('w4-kaf', 'ك', 'كَاف', 'Kaaf', ['M74 18V58Q74 66 66 66H26Q18 66 18 56', 'M56 38Q46 40 50 46Q54 50 46 54']),
+    letter('w4-lam', 'ل', 'لَام', 'Laam', ['M62 14V62C62 84 28 84 28 62']),
+    letter('w4-mim', 'م', 'مِيم', 'Meem', ['M58 48C46 48 44 58 46 64C48 68 64 68 68 60C70 52 66 48 58 48', 'M46 64Q34 64 34 76V92']),
+    letter('w4-noon', 'ن', 'نُون', 'Noon', ['M82 46C84 70 70 80 50 80C28 80 16 70 18 46', dot(50, 38)]),
+    letter('w4-ha', 'هـ', 'هَاء', 'Haa', [circle(50, 52, 20), 'M48 32C40 44 44 58 60 56']),
+    letter('w4-waaw', 'و', 'وَاو', 'Waaw', ['M58 60Q44 60 42 50Q42 40 52 40Q62 40 62 52Q62 74 46 84Q36 88 26 88']),
+    letter('w4-yaa', 'ي', 'يَاء', 'Yaa', ['M70 24Q56 24 56 34Q56 42 70 46Q86 52 80 66Q74 76 52 76Q28 76 22 62Q20 54 26 50', dot(58, 88), dot(44, 88)]),
   ],
 };

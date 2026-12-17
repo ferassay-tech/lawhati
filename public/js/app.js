@@ -27,6 +27,7 @@ function play(i) {
   quiet(); level = LEVELS[i];
   $('map').hidden = true; $('play').hidden = false; $('play').dataset.level = level.id;
   $('name').textContent = tr(level.name);
+  $('board').querySelector('.deco').innerHTML = (level.deco || []).map(d => `<path d="${d.d}" fill="${CRAYONS[d.c]}"/>`).join('');
   const painting = level.type === 'colour';
   $('play').classList.toggle('colour', painting);
   if (painting) { trace.stop(); colour.start(level); } else { colour.stop(); trace.start(level); }
