@@ -7,9 +7,9 @@ import { drawMap, isOpen } from './map.js';
 import * as audio from './audio.js';
 
 const $ = id => document.getElementById(id);
-const COLORS = ['#e8402f', '#ff8a1f', '#2fb36b', '#8e4fd6', '#3b2a1a'];
+const COLORS = ['#e8402f', '#ff8a1f', '#2f7de1', '#2fb36b', '#8e4fd6', '#3b2a1a'];
 let level = null, timers = [], updateReady = false;
-let rewardCount = 0, profile = null, saved = {};
+let profile = null, saved = {};
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const quiet = () => { timers.forEach(clearTimeout); timers = []; $('party').classList.remove('show'); audio.hush(); };
 
@@ -35,13 +35,10 @@ function play(i) {
 function win(stars) {
   addStars(level.id, stars);
   audio.cheer();
-  rewardCount++;
-  if (rewardCount >= 5) { rewardCount = 0; /* unlock sticker */ }
 
   const words = PRAISE[state.lang], praise = words[Math.floor(Math.random() * words.length)];
-  const stickerHtml = rewardCount > 0 ? `<i class="sticker" style="background:${COLORS[rewardCount % 5]}">★</i>` : '';
 
-  $('party').innerHTML = `<div><b>${praise}</b><p>${[1, 2, 3].map(n => `<i class="${n <= stars ? 'on' : ''}"></i>`).join('')}</p></div>${stickerHtml}`
+  $('party').innerHTML = `<div><b>${praise}</b><p>${[1, 2, 3].map(n => `<i class="${n <= stars ? 'on' : ''}"></i>`).join('')}</p></div>`
     + Array.from({ length: 18 }, (_, i) => {
       const a = Math.random() * 7, r = 150 + Math.random() * 220;
       return `<s style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;background:${COLORS[i % 5]}"></s>`;

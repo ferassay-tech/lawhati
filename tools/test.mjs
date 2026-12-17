@@ -101,6 +101,9 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   await page.screenshot({ path: 'test-shots/map-new.png' });
   await tapStone(page, LEVELS[1].id);
   check(await page.locator('#play').isHidden(), 'a locked level does not open');
+  const palette = await page.$$eval('#tools .col', bs => bs.map(b => b.dataset.c));
+  check(palette.length === 6 && palette.includes('#2f7de1') && await page.$eval('#tools .col.on', b => b.dataset.c) === '#2f7de1', 'tracing has 6 colours, blue included and chosen at the start');
+  check(JSON.stringify(await page.$$eval('.crayon', bs => bs.map(b => b.dataset.k))) === JSON.stringify(Object.keys(CRAYONS)), 'the 10 colouring crayons are unchanged');
   await tapStone(page, LEVELS[0].id);
   let good = 0;
   const stuck = [], fewer = [];
@@ -261,6 +264,8 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   check(!await page.locator('#party.show').count() && !(await stars(page))[house.id], 'no celebration right after the last fill');
   check(await page.waitForFunction(id => JSON.parse(localStorage.getItem('lawhati')).profiles[0].stars[id], house.id, { timeout: 3000 }).then(() => true, () => false)
     && (await stars(page))[house.id] === 2, 'all purple still finishes, with 2 stars');
+  const starsShown = () => page.evaluate(() => ({ all: document.querySelectorAll('#party i').length, inRow: document.querySelectorAll('#party p > i').length, on: document.querySelectorAll('#party p > i.on').length }));
+  const first = await starsShown();
   await page.screenshot({ path: 'test-shots/colour-any.png' });
 
   // a change of mind before the celebration counts; matching the card earns the third star
@@ -274,6 +279,8 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   await page.waitForTimeout(1300);
   await page.screenshot({ path: 'test-shots/colour-win.png' });
   check((await stars(page))[house.id] === 3, 'matching the card gives 3 stars');
+  const second = await starsShown();
+  check(first.all === 3 && first.inRow === 3 && first.on === 2 && second.all === 3 && second.on === 3, `each celebration shows exactly its 3 stars, no extra star (${JSON.stringify([first, second])})`);
   await page.reload(); await onMap(page);
   const saved = await page.evaluate(id => JSON.parse(localStorage.getItem('lawhati')).profiles[0].fills[id], house.id);
   check(JSON.stringify(saved) === JSON.stringify(house.regions.map(r => r.c)) && (await stars(page))[house.id] === 3, "the child's colours and stars survive a reload");
