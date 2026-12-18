@@ -85,11 +85,11 @@ $('clear').onclick = () => play(LEVELS.indexOf(level));
 // ---- map header: who is playing, sticker book, parent area ----
 $('who').onclick = () => { if (state.profiles.length > 1) showPicker($('picker'), showMap); };
 $('stickers').onclick = () => showBook($('book'), () => { $('book').hidden = true; });
-holdGear($('gear'), () => showParent($('parent'), what => { if (what !== 'vol') showMap(); }));
+holdGear($('gear'), () => showParent($('parent'), what => { if (what === 'vol') audio.refresh(); else showMap(); }));
 
 const mutes = document.querySelectorAll('.mute');
 const showMute = () => mutes.forEach(b => b.classList.toggle('off', state.mute));
-mutes.forEach(b => b.onclick = () => { state.mute = !state.mute; save(); showMute(); if (state.mute) audio.hush(); });
+mutes.forEach(b => b.onclick = () => { state.mute = !state.mute; save(); showMute(); if (state.mute) audio.hush(); audio.refresh(); });
 
 const pickColor = c => { trace.setColor(c); document.querySelectorAll('.col').forEach(b => b.classList.toggle('on', b.dataset.c === c)); };
 $('tools').insertAdjacentHTML('afterbegin', COLORS.map(c => `<button class="col" style="background:${c}" data-c="${c}" aria-label="${t('color')}"></button>`).join(''));
@@ -111,7 +111,7 @@ addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidt
 
 // ---- offline and updates: a new version is shown only from the map, never during a drawing ----
 let reg = null;
-document.addEventListener('visibilitychange', () => { if (document.hidden) audio.hush(); else reg?.update().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) audio.sleep(); else { audio.rouse(); reg?.update().catch(() => {}); } });
 if ('serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, updating = !!sw.controller;
   sw.register('sw.js').then(r => { reg = r; });

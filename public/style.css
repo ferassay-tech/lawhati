@@ -224,3 +224,8 @@ background:repeating-linear-gradient(92deg,var(--wood) 0 38px,var(--wood2) 38px 
 #parent .armed{background:#e8402f;color:#fff}
 #parent .note{margin:10px 0 0;font-size:15px;color:#6b5744;font-weight:400}
 #party em{display:block;margin-top:6px;font-style:normal;font-size:clamp(26px,6vw,46px);font-weight:800;color:#fff;-webkit-text-stroke:8px #2fb36b;paint-order:stroke fill}
+
+/* ---- speech bubble: shown with a chime when the device has no voice for the language ---- */
+#bubble{position:fixed;z-index:8;left:50%;top:calc(84px + env(safe-area-inset-top));max-width:min(90vw,560px);transform:translate(-50%,-12px);padding:10px 22px;border-radius:22px;background:#fff;color:#3b2a1a;font-size:clamp(22px,5.5vw,32px);font-weight:800;text-align:center;box-shadow:0 6px 0 #0003;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-12px;border:12px solid transparent;border-bottom:0;border-top-color:#fff}
+#bubble.show{opacity:1;transform:translate(-50%,0)}

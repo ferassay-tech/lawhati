@@ -328,6 +328,25 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   await ctx.close();
 }
 
+// ---- no Arabic voice on the device: a speech bubble and a chime instead; mute silences that too ----
+{
+  const ctx = await chrome.newContext(phone), page = await ctx.newPage();
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.addInitScript(() => {
+    window.spoken = [];
+    Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'en-US' }], cancel() {}, speak: u => window.spoken.push(u.text) } });
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  });
+  await page.goto(APP); await onMap(page);
+  await tapStone(page, LEVELS[0].id); await onLevel(page, LEVELS[0].id);
+  const shown = await page.waitForFunction(() => document.querySelector('#bubble.show')?.textContent, null, { timeout: 3000 }).then(h => h.jsonValue(), () => '');
+  check(shown === LEVELS[0].say.ar && !(await page.evaluate(() => window.spoken)).length, 'no Arabic voice: the prompt appears in a bubble (with a chime) instead');
+  await page.locator('#tools .mute').tap();
+  await page.locator('#again').tap();
+  check(!await page.locator('#bubble.show').count(), 'muted: no bubble and no sound');
+  await ctx.close();
+}
+
 // ---- two children, sticker book, the parents' gear ----
 {
   const { ctx, page } = await open(chrome, phone), touch = await toucher(ctx, page);
