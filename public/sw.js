@@ -1,5 +1,5 @@
 // Bump VERSION on every release, or installed apps keep the old files.
-const VERSION = 'p6';
+const VERSION = 'p7';
 const CACHE = 'lawhati-' + VERSION;
 const FILES = [
   './', // not index.html: Cloudflare Pages redirects it, and a redirected response can't be used offline
@@ -11,6 +11,9 @@ const FILES = [
   'js/i18n.js',
   'js/install.js',
   'js/map.js',
+  'js/parent.js',
+  'js/puzzle.js',
+  'js/stickers.js',
   'js/store.js',
   'js/trace.js',
   'js/levels/index.js',

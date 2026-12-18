@@ -1,6 +1,6 @@
 // The world map: a winding path of level stones. Each stone shows its drawing, so no reading is needed.
 import { WORLDS, LEVELS } from './levels/index.js';
-import { starsOf } from './store.js';
+import { starsOf, child } from './store.js';
 import { t, tr } from './i18n.js';
 import { CRAYONS } from './colour.js';
 import { preview } from './puzzle.js';
@@ -15,8 +15,8 @@ const picture = l => l.type === 'dots' || l.type === 'maze'
   ? `<svg class="painted" viewBox="0 0 100 100">${l.regions.map(r => `<path d="${r.d}" fill="${CRAYONS[r.c]}"/>`).join('')}</svg>`
   : `<svg viewBox="0 0 100 100">${l.strokes.map(s => s.dot ? `<circle cx="${s.dot[0]}" cy="${s.dot[1]}" r="3"/>` : `<path d="${s}"/>`).join('')}</svg>`;
 
-// Open: the first level, anything already finished, and whatever follows a finished level.
-export const isOpen = i => i === 0 || starsOf(LEVELS[i].id) > 0 || starsOf(LEVELS[i - 1].id) > 0;
+// Open: the first level, anything already finished, and whatever follows a finished level (or all, if a parent unlocked them).
+export const isOpen = i => i === 0 || !!child().unlocked || starsOf(LEVELS[i].id) > 0 || starsOf(LEVELS[i - 1].id) > 0;
 const current = () => { const i = LEVELS.findIndex((l, n) => !starsOf(l.id) && isOpen(n)); return i < 0 ? LEVELS.length - 1 : i; };
 
 export function drawMap(box) {

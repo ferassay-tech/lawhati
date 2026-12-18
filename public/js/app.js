@@ -1,5 +1,7 @@
-import { LEVELS } from './levels/index.js';
-import { state, save, addStars, saveFills } from './store.js';
+import { LEVELS, WORLDS } from './levels/index.js';
+import { state, save, addStars, saveFills, child, starsOf } from './store.js';
+import { showBook } from './stickers.js';
+import { showParent, showPicker, holdGear, face } from './parent.js';
 import { t, tr, PRAISE } from './i18n.js';
 import { createTrace } from './trace.js';
 import { createColour, CRAYONS } from './colour.js';
@@ -10,7 +12,6 @@ import * as audio from './audio.js';
 const $ = id => document.getElementById(id);
 const COLORS = ['#e8402f', '#ff8a1f', '#2f7de1', '#2fb36b', '#8e4fd6', '#3b2a1a'];
 let level = null, timers = [], updateReady = false;
-let profile = null, saved = {};
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const quiet = () => { timers.forEach(clearTimeout); timers = []; $('party').classList.remove('show'); audio.hush(); };
 
@@ -23,7 +24,13 @@ function showMap() {
   quiet(); trace.stop(); colour.stop(); puzzle.stop(); level = null;
   if (updateReady) return location.reload();
   $('play').hidden = true; $('map').hidden = false;
+  showTitle();
   drawMap($('worlds'));
+}
+function showTitle() {
+  const c = child();
+  $('title').textContent = c.name ? t('boardOf', { name: c.name }) : t('title');
+  $('who').querySelector('.faceslot').innerHTML = state.profiles.length > 1 ? face(c) : '';
 }
 function play(i) {
   quiet(); level = LEVELS[i];
@@ -38,22 +45,27 @@ function play(i) {
   audio.say(tr(level.say));
 }
 function win(stars) {
+  const world = WORLDS.find(w => w.id === level.world), wasDone = world.levels.every(l => starsOf(l.id));
   addStars(level.id, stars);
+  const worldDone = !wasDone && world.levels.every(l => starsOf(l.id)); // a whole world finished: a bigger party
   audio.cheer();
 
   const words = PRAISE[state.lang], praise = words[Math.floor(Math.random() * words.length)];
 
-  $('party').innerHTML = `<div><b>${praise}</b><p>${[1, 2, 3].map(n => `<i class="${n <= stars ? 'on' : ''}"></i>`).join('')}</p></div>`
-    + Array.from({ length: 18 }, (_, i) => {
+  const big = worldDone ? t('worldDone', { world: tr(world.name) }) : '';
+  $('party').classList.toggle('big', worldDone);
+  $('party').innerHTML = `<div><b>${praise}</b>${big ? `<em>${big}</em>` : ''}<p>${[1, 2, 3].map(n => `<i class="${n <= stars ? 'on' : ''}"></i>`).join('')}</p></div>`
+    + Array.from({ length: worldDone ? 40 : 18 }, (_, i) => {
       const a = Math.random() * 7, r = 150 + Math.random() * 220;
       return `<s style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;background:${COLORS[i % 5]}"></s>`;
     }).join('');
 
   $('party').classList.add('show');
-  later(() => audio.say(praise), 600);
-  later(() => $('party').classList.remove('show'), 2600);
+  later(() => audio.say(big ? praise + ' ' + big : praise), 600);
+  const wait = worldDone ? 1800 : 0;
+  later(() => $('party').classList.remove('show'), 2600 + wait);
   const next = LEVELS.indexOf(level) + 1;
-  later(() => next < LEVELS.length ? play(next) : history.back(), 3200);
+  later(() => next < LEVELS.length ? play(next) : history.back(), 3200 + wait);
 }
 
 // ---- buttons ----
@@ -69,6 +81,11 @@ $('home').onclick = () => history.back();
 addEventListener('popstate', showMap);
 $('again').onclick = () => audio.say(tr(level.say));
 $('clear').onclick = () => play(LEVELS.indexOf(level));
+
+// ---- map header: who is playing, sticker book, parent area ----
+$('who').onclick = () => { if (state.profiles.length > 1) showPicker($('picker'), showMap); };
+$('stickers').onclick = () => showBook($('book'), () => { $('book').hidden = true; });
+holdGear($('gear'), () => showParent($('parent'), what => { if (what !== 'vol') showMap(); }));
 
 const mutes = document.querySelectorAll('.mute');
 const showMute = () => mutes.forEach(b => b.classList.toggle('off', state.mute));
@@ -107,3 +124,4 @@ document.querySelectorAll('[data-label]').forEach(b => b.setAttribute('aria-labe
 showMute(); pickColor(COLORS[2]); pickCrayon('red');
 if (history.state) history.replaceState(null, ''); // reloaded inside a level: start from the map
 showMap();
+if (state.profiles.length > 1) showPicker($('picker'), showMap);

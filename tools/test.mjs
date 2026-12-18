@@ -328,6 +328,40 @@ const chrome = await chromium.launch({ channel: 'chrome' });
   await ctx.close();
 }
 
+// ---- two children, sticker book, the parents' gear ----
+{
+  const { ctx, page } = await open(chrome, phone), touch = await toucher(ctx, page);
+  await page.evaluate(() => localStorage.setItem('lawhati', JSON.stringify({ v: 1, profiles: [{ id: 'p1', name: '', stars: { 'w1-horizontal': 3, 'w3-ball-trace': 2, 'w3-ball-colour': 3 }, fills: { 'w3-ball-colour': ['green', 'pink', 'purple'] } }] })));
+  await page.reload(); await onMap(page);
+  const g = await page.locator('#gear').boundingBox(), gear = [g.x + g.width / 2, g.y + g.height / 2];
+  await touch('touchStart', gear); await page.waitForTimeout(1000); await touch('touchEnd'); await page.waitForTimeout(2500);
+  check(await page.locator('#parent').isHidden(), 'parents: a short press on the gear does nothing');
+  const hold = async () => { await touch('touchStart', gear); await page.waitForTimeout(3300); await touch('touchEnd'); };
+  await hold();
+  check(await page.locator('#parent').isVisible(), 'parents: holding the gear for 3 seconds opens the parent area');
+  await page.locator('#pname').fill('سليمان');
+  await page.locator('#parent [data-add]').click(); await page.locator('#pname').fill('يمان');
+  await page.locator('#parent [data-close]').click();
+  check(await page.textContent('#title') === 'لوحة يمان' && await page.locator('.stone.done').count() === 0, 'a new child starts with an empty board under their own name');
+  await page.reload(); await page.waitForTimeout(400);
+  check(await page.locator('#picker').isVisible(), 'with two children, "who is playing?" opens at the start');
+  await page.locator('#picker [data-id="p1"]').click();
+  check(await page.textContent('#title') === 'لوحة سليمان' && await page.locator('.stone.done').count() === 3, 'each child keeps their own progress');
+  await page.locator('#stickers').tap();
+  const fills = await page.$$eval('#book .sticker:not(.empty) svg path[fill]', ps => ps.map(p => p.getAttribute('fill')));
+  check(await page.locator('#book .sticker:not(.empty)').count() === 3 && fills.includes(CRAYONS.green) && fills.includes(CRAYONS.pink), "sticker book: one sticker per finished level, colouring in the child's own colours");
+  await page.locator('#book [data-close]').tap();
+  await hold();
+  await page.locator('#parent [data-reset]').click();
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('lawhati')).profiles);
+  await page.locator('#parent [data-reset]').click();
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('lawhati')).profiles);
+  check(Object.keys(before[0].stars).length === 3 && !Object.keys(after[0].stars).length && after.length === 2, 'reset asks first, then clears only this child');
+  await page.locator('#parent [data-unlock]').click(); await page.locator('#parent [data-close]').click();
+  check(await page.locator('.stone.locked').count() === 0, 'parents can unlock every level');
+  await ctx.close();
+}
+
 // ---- every screen size ----
 const P2_IDS = ['w1-horizontal', 'w1-vertical', 'w1-diagonal-left', 'w1-diagonal-right', 'w1-rain', 'w1-waves', 'w1-zigzag', 'w1-arches', 'w1-loops', 'w1-spiral',
   'w2-circle', 'w2-oval', 'w2-square', 'w2-rectangle', 'w2-triangle', 'w2-cross', 'w2-diamond', 'w2-semicircle', 'w2-heart', 'w2-star'];

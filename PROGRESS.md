@@ -11,7 +11,7 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 | P4 World 3 | done, committed locally 2026-12-18. 20 pictures, each drawn then coloured (40 levels), plus 9 extra drawings; the World 1 placeholders `w1-col-1..15`, `polish-1`, `polish-2` became the colouring pages, and 7 new drawing ids were added (car, butterfly, cake, umbrella, ice cream, duck, snail) |
 | P5 Letters + numbers | done, committed locally 2026-12-18. World 4: the 28 letters in their standalone form, body first then dots right to left, guide fading from the middle of the alphabet. New World 5: the numbers ١–١٠ (ids `w1-num-1..10`, moved out of World 1), each with that many things to count (`deco` layer) |
 | P6 Scenes + dots + mazes | done, committed locally 2026-12-18. New World 6: 15 colouring scenes (the `scene-*` ids). New World 7: 5 dot-to-dot pictures (`dots-1..5`) and 5 mazes (`w1-maze-1..5`) in `puzzle.js`, then the champion cup to colour (`polish-3`). World 1 is back to its 10 line levels. 133 levels in all; every one of the 126 earlier ids kept |
-| P7 Rewards, sticker book, profiles, parent area | not done |
+| P7 Rewards, sticker book, profiles, parent area | done, committed locally 2026-12-18. Map header: the child's board ("لوحة <name>"), sticker book (every finished level, colouring pages in the child's own colours, star total), a small gear held 3 s for the parent area (children: add, name, colour, remove with two taps; language; volumes; unlock all; reset with two taps). "Who is playing?" at the start when there are two or more children. Finishing a whole world gives a bigger celebration |
 | P8 Music, effects, voice fallback | not done |
 | P9 Polish | not done |
 

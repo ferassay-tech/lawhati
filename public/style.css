@@ -165,3 +165,62 @@ svg.game{position:absolute;inset:0;width:100%;height:100%;display:none;touch-act
 .stone .maze{stroke-width:1}
 @keyframes beat{50%{transform:scale(1.25)}}
 @keyframes hop{50%{transform:translateY(-4px)}}
+
+/* ---- map header: whose board, sticker book, the parents' gear (held 3 s; small on purpose) ---- */
+#who{flex:1;min-height:64px;display:flex;align-items:center;gap:10px;background:none;overflow:hidden}
+#who h1{font-size:clamp(22px,7vw,34px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face{flex:none;width:48px;height:48px;border-radius:50%;background:var(--c);color:#fff;border:4px solid #fff;display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:800;box-shadow:0 3px 0 #0003}
+#gear{position:relative;flex:none;width:64px;height:64px;background:none;display:grid;place-items:center;touch-action:none}
+#gear svg{width:26px;height:26px;fill:none;stroke:#fff7e8;stroke-width:2.6;stroke-linecap:round;opacity:.65}
+#gear .ring{position:absolute;inset:8px;border-radius:50%;background:conic-gradient(#fff7e8 var(--p,0%),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 78%,#000 80%);mask:radial-gradient(closest-side,transparent 78%,#000 80%);opacity:0}
+#gear.holding .ring{opacity:1;animation:fill 3s linear forwards}
+@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
+@keyframes fill{to{--p:100%}}
+
+/* ---- overlays: sticker book, who is playing, parent area ---- */
+.overlay{position:fixed;inset:0;z-index:5;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+background:repeating-linear-gradient(92deg,var(--wood) 0 38px,var(--wood2) 38px 41px,#c0844a 41px 90px,var(--wood2) 90px 93px)}
+#book>header{position:sticky;top:-8px;z-index:1;padding:8px 0;background:inherit}
+#book h2{flex:1;margin:0;font-size:clamp(22px,6vw,32px);color:#fff7e8;text-shadow:0 2px 0 #7a4a1f}
+#book .total{display:flex;align-items:center;gap:6px;font-size:26px;color:#fff7e8;text-shadow:0 2px 0 #7a4a1f}
+#book .total svg{width:36px;height:36px;fill:#ffd23f;stroke:#a2682f;stroke-width:1.4}
+#book section{margin:10px auto 18px;max-width:900px;padding:12px;border-radius:18px;background:var(--paper);box-shadow:0 6px 0 #0003}
+#book h3{margin:0 0 10px;width:max-content;padding:2px 18px;border-radius:999px;background:var(--c);color:#fff;font-size:20px}
+#book .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+.sticker{margin:0;aspect-ratio:1;border-radius:16px;background:#fff;border:4px solid #fff;box-shadow:0 3px 8px #0003;transform:rotate(-2deg);display:grid;place-items:center;overflow:hidden}
+.sticker:nth-child(even){transform:rotate(2deg)}
+.sticker svg{width:100%;height:100%}
+.sticker .lines{fill:none;stroke:#3b2a1a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sticker .ink{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.sticker .maze .hedge{fill:#2fb36b}.sticker .maze .way{fill:none;stroke:#fdf7ec;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+.sticker.empty{background:#ecdcc4;border-style:dashed;border-color:#c9ab84;box-shadow:none}
+.sticker.empty i{width:40%;aspect-ratio:1;border-radius:50%;background:#dcc6a6}
+#picker,#parent{display:grid;place-items:center}
+#picker[hidden],#parent[hidden]{display:none}
+.overlay .panel{width:min(100%,560px);padding:18px;border-radius:22px;background:var(--paper);box-shadow:0 8px 0 #0003}
+#picker h2{margin:0 0 14px;text-align:center;font-size:30px}
+#picker .kids{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+#picker .kids button{min-width:110px;min-height:130px;display:grid;justify-items:center;gap:6px;background:none;font-size:22px}
+#picker .face{width:96px;height:96px;font-size:44px;border-width:6px}
+#parent .panel{align-self:start}
+#parent header{padding:0}
+#parent h2{margin:0;font-size:28px}
+#parent h3{margin:18px 0 8px;font-size:20px;color:#7a4a1f}
+#parent .kids{display:flex;flex-wrap:wrap;gap:8px}
+#parent .kids button,#parent .row button,#parent .wide{min-height:56px;padding:4px 16px;border-radius:14px;background:#f3e6d2;display:flex;align-items:center;gap:8px}
+#parent .kids .face{width:40px;height:40px;font-size:20px;border-width:3px}
+#parent button.on{background:#ffd23f}
+#parent label{display:flex;align-items:center;gap:10px;margin-top:10px}
+#parent input:not([type]){flex:1;min-height:52px;padding:4px 14px;border-radius:14px;border:3px solid #e0cba9;font:inherit;font-size:22px;background:#fff;user-select:text;-webkit-user-select:text}
+#parent .swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#parent .swatches button{width:52px;height:52px;border-radius:50%;background:var(--c);border:4px solid #fff;box-shadow:0 2px 0 #0003}
+#parent .swatches .on{outline:4px solid #3b2a1a}
+#parent .row{display:flex;gap:8px}
+#parent .vol{justify-content:space-between}
+#parent .vol input{width:55%;height:40px}
+#parent .wide{width:100%;justify-content:center;margin-top:10px}
+#parent .danger{background:#fbd3cd}
+#parent .armed{background:#e8402f;color:#fff}
+#parent .note{margin:10px 0 0;font-size:15px;color:#6b5744;font-weight:400}
+#party em{display:block;margin-top:6px;font-style:normal;font-size:clamp(26px,6vw,46px);font-weight:800;color:#fff;-webkit-text-stroke:8px #2fb36b;paint-order:stroke fill}
