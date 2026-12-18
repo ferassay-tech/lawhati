@@ -1,0 +1,30 @@
+# Every push to main publishes public/ to the Cloudflare Pages project "lawhati" (https://lawhati-7xd.pages.dev).
+# The project was created by direct upload, which Cloudflare cannot link to Git, so this workflow deploys it.
+# Needs: repository secret CLOUDFLARE_API_TOKEN (a token with "Cloudflare Pages: Edit") and
+# repository variable CLOUDFLARE_ACCOUNT_ID. No build step: public/ is the site as it is.
+name: Deploy to Cloudflare Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the offline file list covers every file in public/
+        run: node tools/check-files.mjs
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=lawhati --branch=main --commit-hash=${{ github.sha }} --commit-dirty=false

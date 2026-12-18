@@ -13,6 +13,7 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 | P6 Scenes + dots + mazes | done, committed locally 2026-12-18. New World 6: 15 colouring scenes (the `scene-*` ids). New World 7: 5 dot-to-dot pictures (`dots-1..5`) and 5 mazes (`w1-maze-1..5`) in `puzzle.js`, then the champion cup to colour (`polish-3`). World 1 is back to its 10 line levels. 133 levels in all; every one of the 126 earlier ids kept |
 | P7 Rewards, sticker book, profiles, parent area | done, committed locally 2026-12-18. Map header: the child's board ("لوحة <name>"), sticker book (every finished level, colouring pages in the child's own colours, star total), a small gear held 3 s for the parent area (children: add, name, colour, remove with two taps; language; volumes; unlock all; reset with two taps). "Who is playing?" at the start when there are two or more children. Finishing a whole world gives a bigger celebration |
 | P8 Music, effects, voice fallback | done, committed locally 2026-12-18. A quiet generated tune (pentatonic melody over a slow bass) that drops while the voice speaks; separate voice, music and effects volumes from the parent area; mute silences everything; sound stops when the app goes to the background; iPhone playback mode where supported. No voice for the language on the device: the prompt appears in a speech bubble with a chime |
+| Release | 2026-12-18: P4–P9 published to https://lawhati-7xd.pages.dev, replacing P1 |
 | P9 Polish | done, committed locally 2026-12-18 (see "Last full test" below). Overlays are labelled dialogs with focus on their close button, stickers and puzzles carry their names, reduced motion is respected (the gear still shows its hold), the test suite covers puzzles, profiles, parents, the voice fallback and every screen size |
 
 ## Content (133 levels in 7 worlds, all original art)
@@ -39,12 +40,14 @@ History: commits 3453902..679ebba (another session, 2026-12-13/14) added placeho
 - `node tools/quick.mjs w3`: quick check while building: plays one world with real touch and lists levels that can't be finished.
 - `node tools/greedy.mjs`: checks that no maze can be solved by dragging straight at the goal.
 - `node tools/shot.mjs w1-maze-3 [x,y …]`: screenshot one level on a phone, optionally after taps on the board.
-- Deploy: `npx wrangler@4 pages deploy public --project-name lawhati --branch main`
+- Deploy: automatic. Every push to `main` on GitHub runs `.github/workflows/deploy.yml`, which checks the offline list (`node tools/check-files.mjs`) and publishes `public/` to the Cloudflare Pages project `lawhati` (https://lawhati-7xd.pages.dev). No build step. By hand, if ever needed: `npx wrangler@4 pages deploy public --project-name lawhati --branch main`.
+- Repository: private GitHub repo `ferassay-tech/lawhati`, production branch `main`.
 
 ## Rules
 - Every release: bump `VERSION` in `public/sw.js`, and add new files to its `FILES` list (the test checks the list).
 - No child names in the code; they are typed on the device.
-- Deploy only to the Cloudflare Pages project `lawhati`, after approval of each phase.
+- Deploy only to the Cloudflare Pages project `lawhati`. Pushing to `main` publishes: push only approved work.
+- The Pages project was made by direct upload, which Cloudflare cannot link to Git; that is why a GitHub Actions workflow deploys it (secret `CLOUDFLARE_API_TOKEN`, variable `CLOUDFLARE_ACCOUNT_ID`).
 - Never change or reuse a level id: saved progress points to it. P3 restored `w4-lam` (renamed by mistake) and gave هـ its own id `w4-ha` (it shared `w4-haa` with ح). Levels live in `public/js/levels/`, format explained in `index.js`.
 - Avoid the word "أولًا" in the UI: Baloo Bhaijaan 2 draws it off the baseline.
 
