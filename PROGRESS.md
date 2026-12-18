@@ -13,15 +13,23 @@ Drawing and colouring app for ages 3–5. Plain HTML/CSS/JS, no build step; only
 | P6 Scenes + dots + mazes | done, committed locally 2026-12-18. New World 6: 15 colouring scenes (the `scene-*` ids). New World 7: 5 dot-to-dot pictures (`dots-1..5`) and 5 mazes (`w1-maze-1..5`) in `puzzle.js`, then the champion cup to colour (`polish-3`). World 1 is back to its 10 line levels. 133 levels in all; every one of the 126 earlier ids kept |
 | P7 Rewards, sticker book, profiles, parent area | done, committed locally 2026-12-18. Map header: the child's board ("لوحة <name>"), sticker book (every finished level, colouring pages in the child's own colours, star total), a small gear held 3 s for the parent area (children: add, name, colour, remove with two taps; language; volumes; unlock all; reset with two taps). "Who is playing?" at the start when there are two or more children. Finishing a whole world gives a bigger celebration |
 | P8 Music, effects, voice fallback | done, committed locally 2026-12-18. A quiet generated tune (pentatonic melody over a slow bass) that drops while the voice speaks; separate voice, music and effects volumes from the parent area; mute silences everything; sound stops when the app goes to the background; iPhone playback mode where supported. No voice for the language on the device: the prompt appears in a speech bubble with a chime |
-| P9 Polish | not done |
+| P9 Polish | done, committed locally 2026-12-18 (see "Last full test" below). Overlays are labelled dialogs with focus on their close button, stickers and puzzles carry their names, reduced motion is respected (the gear still shows its hold), the test suite covers puzzles, profiles, parents, the voice fallback and every screen size |
 
-## Placeholder levels (added 2026-12-13/14 by another session, commits 3453902..679ebba)
-Those commits were labelled P3–P9 but contain placeholder trace levels, not the planned content. Kept for now, ids unchanged:
-- World 1 holds 53 of them after the 10 line levels: `w1-col-1..15`, `w1-num-1..10`, `w1-maze-1..5`, `dots-1..5`, `scene-*` (15), `polish-1..3`. They are rectangles and lines; no colouring, mazes or dot-to-dot.
-- World 3: 16 added pictures (`w3-star` … `w3-phone`), several only rough lines; one has a garbled name (`w3-lamp-trace`: "ampa").
-- World 4: 24 added "letters"; 19 of their paths are invalid SVG (they show as one dot and finish with one tap), the others are straight lines, and none have the right dots.
-- `scene-heart` has an invalid path too. `npm test` reports these 20 invalid paths as its one known failure ("40 invalid": each path is reported once by Chrome and once by Safari). Last run 2026-12-18 at 03c4646: 98 passed, 1 failed.
-- Cleanup after P3 (committed 2026-12-18 as 03c4646): removed the unfinished "sticker" from `app.js`, which put an extra orange star in every celebration; restored blue to the tracing colours (and as the starting colour, as in P2). The 10 colouring crayons are unchanged. Unused variables `profile` and `saved` in `app.js` are left as they were.
+## Content (133 levels in 7 worlds, all original art)
+| World | Levels |
+|---|---|
+| 1 Lines | 10 |
+| 2 Shapes | 10 |
+| 3 Pictures | 49: 20 pictures drawn then coloured, plus 9 extra drawings |
+| 4 Letters | 28 standalone letters, body then dots; the guide fades from the middle of the alphabet |
+| 5 Numbers | 10: ١–١٠, each with that many things to count |
+| 6 Scenes | 15 colouring scenes |
+| 7 Dots and mazes | 5 dot-to-dot, 5 mazes, then the champion cup to colour |
+
+History: commits 3453902..679ebba (another session, 2026-12-13/14) added placeholder levels with these ids; P4–P6 replaced them all with real content. Every one of the 126 ids is kept (some moved to the world they belong to), plus 7 new drawing ids in World 3. Saved stars point to ids, so they carry over. The 20 invalid paths reported earlier are gone.
+
+## Last full test
+2026-12-18, P9: `npm test`: 133 checks, all passed (Chrome with real touch on 6 screen sizes, plus Safari's engine). Every one of the 133 levels was finished by simulated touch with 3 stars. The run before it found maze 1 could be solved by dragging straight at the flower; it was redesigned to need one real choice.
 
 ## Commands
 - `npm start`: serve on this PC and the home Wi-Fi (port 8080). No install/offline there, that needs HTTPS.
@@ -29,6 +37,8 @@ Those commits were labelled P3–P9 but contain placeholder trace levels, not th
 - `node tools/icons.mjs`: redraw the icons.
 - `node tools/sheet.mjs w2`: one picture of a world's drawings with start points, colouring pages as their card (leave out `w2` for all).
 - `node tools/quick.mjs w3`: quick check while building: plays one world with real touch and lists levels that can't be finished.
+- `node tools/greedy.mjs`: checks that no maze can be solved by dragging straight at the goal.
+- `node tools/shot.mjs w1-maze-3 [x,y …]`: screenshot one level on a phone, optionally after taps on the board.
 - Deploy: `npx wrangler@4 pages deploy public --project-name lawhati --branch main`
 
 ## Rules
@@ -39,7 +49,11 @@ Those commits were labelled P3–P9 but contain placeholder trace levels, not th
 - Avoid the word "أولًا" in the UI: Baloo Bhaijaan 2 draws it off the baseline.
 
 ## Decisions
-- 126 levels at P3: the original plan lists 123; the 3 colouring pages (ball, fish, house) were added in P3. Level count and content will change in P4–P6.
+- 133 levels: the plan's 123, plus the 3 colouring pages added in P3, plus 7 drawing steps so every World 3 picture is drawn before it is coloured.
+- Dot-to-dot titles are numbered (نقاط ١…) so the picture stays a surprise; its name is spoken when it appears.
+- Mazes: the character follows the finger in small steps and stops at walls; there is no way to lose.
+- Parent area: the gear is small on purpose and must be held 3 s; anything that deletes needs a second tap within 4 s.
+- No voice for the language on the device: prompts show in a speech bubble with a chime.
 - iPhone/iPad in the browser: install screen first, because Safari can erase saved data after about 7 unused days.
 - Strokes must follow their order only in letters and numbers. In pictures the child may start with any stroke.
 - P0 progress (a level number) is not carried over to P1 (stars per level).

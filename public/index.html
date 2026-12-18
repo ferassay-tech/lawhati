@@ -33,7 +33,7 @@
     <span id="name"></span>
     <button class="tool" id="again" data-label="again"><svg viewBox="0 0 32 32"><path d="M5 6h22v15H15l-6 6v-6H5z"/><path d="M11 13.5h.1M16 13.5h.1M21 13.5h.1"/></svg></button>
   </header>
-  <div id="stage"><div id="board"><svg class="deco" viewBox="0 0 100 100" aria-hidden="true"></svg><canvas></canvas><svg class="page" viewBox="0 0 100 100"></svg><svg class="card" viewBox="0 0 100 100" aria-hidden="true"></svg><svg class="game" viewBox="0 0 100 100"></svg><i class="start"></i><i class="hint" hidden></i></div></div>
+  <div id="stage"><div id="board"><svg class="deco" viewBox="0 0 100 100" aria-hidden="true"></svg><canvas></canvas><svg class="page" viewBox="0 0 100 100"></svg><svg class="card" viewBox="0 0 100 100" aria-hidden="true"></svg><svg class="game" viewBox="0 0 100 100" role="img"></svg><i class="start"></i><i class="hint" hidden></i></div></div>
   <nav id="tools">
     <button class="tool" id="undo" data-label="undo"><svg viewBox="0 0 32 32"><path d="M11 9L5 15l6 6"/><path d="M5 15h14a7 7 0 0 1 0 14h-4"/></svg></button>
     <button class="tool" id="clear" data-label="clear"><svg viewBox="0 0 32 32"><path d="M8 16a8 8 0 1 0 3-6.2"/><path d="M8 5v6h6"/></svg></button>
@@ -41,9 +41,9 @@
   </nav>
 </main>
 <div id="party"></div>
-<section id="book" class="overlay" hidden></section>
-<div id="picker" class="overlay" hidden></div>
-<div id="parent" class="overlay" hidden></div>
+<section id="book" class="overlay" role="dialog" aria-modal="true" hidden></section>
+<div id="picker" class="overlay" role="dialog" aria-modal="true" hidden></div>
+<div id="parent" class="overlay" role="dialog" aria-modal="true" hidden></div>
 
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/install.js"></script>

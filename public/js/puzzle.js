@@ -119,7 +119,7 @@ export function createPuzzle(board, { onStep, onReveal, onWin }) {
   return {
     start(l) {
       clearTimeout(timer); level = l; won = false; finger = null; next = 0;
-      svg.classList.remove('won'); svg.dataset.kind = l.type;
+      svg.classList.remove('won'); svg.dataset.kind = l.type; svg.setAttribute('aria-label', l.name[document.documentElement.lang] || l.name.ar);
       if (l.type === 'dots') showDots(); else showMaze();
     },
     stop() { clearTimeout(timer); level = null; finger = null; svg.innerHTML = ''; },

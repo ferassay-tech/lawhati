@@ -23,7 +23,7 @@ export function holdGear(gear, open) {
 export function showPicker(box, chosen) {
   box.innerHTML = `<div class="panel"><h2>${t('who')}</h2><div class="kids">${state.profiles.map(p =>
     `<button data-id="${p.id}" aria-label="${esc(p.name || t('title'))}">${face(p)}<span>${esc(p.name)}</span></button>`).join('')}</div></div>`;
-  box.hidden = false;
+  box.hidden = false; box.setAttribute('aria-label', t('who'));
   box.onclick = e => { const b = e.target.closest('[data-id]'); if (b) { setActive(b.dataset.id); box.hidden = true; chosen(); } };
 }
 
@@ -70,5 +70,6 @@ export function showParent(box, changed) {
     twice($('[data-reset]'), () => { resetChild(); render(); });
   };
   render();
-  box.hidden = false;
+  box.hidden = false; box.setAttribute('aria-label', t('parentTitle'));
+  box.querySelector('[data-close]').focus({ preventScroll: true });
 }

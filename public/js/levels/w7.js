@@ -2,6 +2,7 @@
 //   dots: { type: 'dots', dots: [[x, y], …] in order, closed, regions, details }   the picture shown when done
 //   maze: { type: 'maze', path: [[x, y], …] start to goal, branches: [[…]] dead ends, hero, goal }   icons from puzzle.js
 //   Paths run on a 20-unit grid and are 14 wide, so a wall is always between two paths.
+//   node tools/greedy.mjs checks that no maze can be solved by dragging straight at the goal.
 import { circle, star } from './shapes.js';
 
 const dots = (id, ar, al, en, pts, regions, details = []) => ({ id, type: 'dots', name: { ar: `نقاط ${'١٢٣٤٥'[id.slice(-1) - 1]}`, en: `Dots ${id.slice(-1)}` }, say: { ar: `صِل النقاط، ماذا ستكون؟`, en: 'Join the dots. What will it be?' }, sayDone: { ar: al, en }, dots: pts, closed: true, regions, details });
@@ -14,7 +15,7 @@ export default {
     dots('dots-1', 'نقاط: طائرة ورقية', 'طائرة ورقية', 'A kite', [[50, 12], [24, 44], [50, 82], [76, 44]],
       [{ d: 'M50 12L76 44H50Z', c: 'red' }, { d: 'M50 12L24 44H50Z', c: 'yellow' }, { d: 'M76 44L50 82V44Z', c: 'blue' }, { d: 'M24 44L50 82V44Z', c: 'green' }], ['M50 82Q58 87 50 91Q42 95 50 99']),
     maze('w1-maze-1', '١', 'bee', 'flower', { ar: 'ساعد النحلة لتصل إلى الزهرة', en: 'Help the bee reach the flower' },
-      [[90, 10], [90, 50], [50, 50], [50, 90], [10, 90]], [[[50, 50], [50, 10], [30, 10]], [[90, 50], [90, 90], [70, 90]]]),
+      [[90, 10], [90, 30], [50, 30], [50, 10], [10, 10], [10, 90]], [[[90, 30], [90, 90], [50, 90]], [[50, 30], [50, 70]]]),
     dots('dots-2', 'نقاط: بيت', 'بيت', 'A house', [[50, 16], [18, 46], [18, 84], [82, 84], [82, 46]],
       [{ d: 'M18 46H82V84H18Z', c: 'yellow' }, { d: 'M50 16L82 46H18Z', c: 'red' }, { d: 'M44 84V64H56V84Z', c: 'brown' }]),
     maze('w1-maze-2', '٢', 'rabbit', 'carrot', { ar: 'ساعد الأرنب ليصل إلى الجزرة', en: 'Help the rabbit reach the carrot' },

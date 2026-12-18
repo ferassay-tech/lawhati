@@ -20,8 +20,9 @@ export function showBook(box, close) {
     <h2>${t('stickers')}</h2><b class="total">${STAR}<span>${total.toLocaleString(document.documentElement.lang === 'ar' ? 'ar-EG' : 'en')}</span></b></header>
     <div class="pages">${WORLDS.map(w => `<section style="--c:${w.color}"><h3>${tr(w.name)}</h3><div class="grid">${w.levels.map(l => {
       const got = starsOf(l.id);
-      return `<figure class="sticker${got ? '' : ' empty'}">${got ? `<svg viewBox="0 0 100 100">${art(l, w.color)}</svg>` : '<i></i>'}</figure>`;
+      return `<figure class="sticker${got ? '' : ' empty'}" aria-label="${tr(l.name)}">${got ? `<svg viewBox="0 0 100 100">${art(l, w.color)}</svg>` : '<i></i>'}</figure>`;
     }).join('')}</div></section>`).join('')}</div>`;
-  box.hidden = false;
+  box.hidden = false; box.setAttribute('aria-label', t('stickers'));
   box.querySelector('[data-close]').onclick = close;
+  box.querySelector('[data-close]').focus({ preventScroll: true });
 }

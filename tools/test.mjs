@@ -408,8 +408,9 @@ for (const [name, width, height] of [['phone', 360, 740], ['phone-wide', 740, 36
   }
   check(!bad.length, `${name}: all ${everywhere.length} levels of worlds 1 and 2 can be finished ${bad}`);
   await page.locator('#home').tap(); await onMap(page);
-  await unlockTo(page, COLOURING.at(-1).id); // open every colouring page
-  for (const l of COLOURING) {
+  await unlockTo(page, LEVELS.at(-1).id); // open everything (every page is coloured once in the journey; here a sample)
+  const sample = COLOURING.filter(l => ['w3-ball-colour', 'w3-fish-colour', 'w3-house-colour', 'scene-farm', 'polish-3'].includes(l.id));
+  for (const l of sample) {
     await page.locator('#home').tap().catch(() => {}); await onMap(page);
     await tapStone(page, l.id); await onLevel(page, l.id);
     if (l.id === 'w3-fish-colour') {
@@ -420,7 +421,20 @@ for (const [name, width, height] of [['phone', 360, 740], ['phone-wide', 740, 36
     if (l.id === 'w3-fish-colour') await page.screenshot({ path: `test-shots/colour-${name}.png` });
     if (!await page.waitForSelector('#party.show i.on:nth-child(3)', { timeout: 3000 }).then(() => true, () => false)) bad.push(l.id);
   }
-  check(!bad.length, `${name}: all ${COLOURING.length} colouring pages can be finished ${bad}`);
+  check(!bad.length, `${name}: colouring pages (${sample.length}, a scene included) can be finished ${bad}`);
+  for (const id of ['dots-4', 'w1-maze-3']) {
+    await page.locator('#home').tap().catch(() => {}); await onMap(page);
+    await tapStone(page, id); await onLevel(page, id);
+    const fits = !await tooSmall(page) && await allOnScreen(page, '#play button, #board');
+    await solve(page, touch, LEVELS.find(l => l.id === id));
+    if (id === 'w1-maze-3') await page.screenshot({ path: `test-shots/maze-${name}.png` });
+    check(fits && await page.waitForSelector('#party.show i.on:nth-child(3)', { timeout: 4000 }).then(() => true, () => false), `${name}: ${id} fits the screen and can be finished`);
+  }
+  await page.locator('#home').tap().catch(() => {}); await onMap(page);
+  await page.locator('#stickers').tap();
+  const bookOk = await allOnScreen(page, '#book [data-close]');
+  await page.locator('#book [data-close]').tap();
+  check(bookOk && await allOnScreen(page, '#map header button'), `${name}: map header and sticker book fit the screen`);
   await ctx.close();
 }
 await chrome.close();
